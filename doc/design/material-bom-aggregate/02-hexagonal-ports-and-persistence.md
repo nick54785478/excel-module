@@ -1,11 +1,11 @@
 # 物料與 BOM 領域設計 Part 2：資料庫設計、JPA 映射與六角形適配器 (Database Schema, JPA & Hexagonal Adapters)
 
-> 📌 本文件座落於 [`doc/design/material-bom-aggregate/02-hexagonal-ports-and-persistence.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/material-bom-aggregate/02-hexagonal-ports-and-persistence.md)，屬於「物料與多階層 BOM 領域驅動設計」之【Part 2：資料庫設計、JPA 映射與六角形適配器】。  
+> 📌 本文件座落於 [`doc/design/material-bom-aggregate/02-hexagonal-ports-and-persistence.md`](02-hexagonal-ports-and-persistence.md)，屬於「物料與多階層 BOM 領域驅動設計」之【Part 2：資料庫設計、JPA 映射與六角形適配器】。  
 > 詳述資料庫 ERD 關聯模型、通用 SQL DDL 腳本、Spring Data JPA 技術實體、Outbound Ports 與 Adapters 隔離、以及 Excel 多階樹狀報表視圖模型投影。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 領域總覽主文件：👉 [物料與多階層 BOM 聚合設計總覽 (material_bom_aggregate_design.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/material_bom_aggregate_design.md)  
-> • 聚合根與商業規則：👉 [物料與 BOM 領域設計 Part 1：領域聚合根、實體與商業規則 (01-domain-aggregates-and-entities.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/material-bom-aggregate/01-domain-aggregates-and-entities.md)
+> • 領域總覽主文件：👉 [物料與多階層 BOM 聚合設計總覽 (material_bom_aggregate_design.md)](../material_bom_aggregate_design.md)  
+> • 聚合根與商業規則：👉 [物料與 BOM 領域設計 Part 1：領域聚合根、實體與商業規則 (01-domain-aggregates-and-entities.md)](01-domain-aggregates-and-entities.md)
 
 ---
 
@@ -60,15 +60,15 @@ erDiagram
 依據 Clean Architecture 規範，資料庫技術隔離於 Infrastructure Layer：
 
 * **應用層 Outbound Ports**：
-  * [`MaterialRepositoryPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/bom/MaterialRepositoryPort.java)
-  * [`BomRepositoryPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/bom/BomRepositoryPort.java)
+  * [`MaterialRepositoryPort`](../../../src/main/java/com/example/demo/application/port/out/bom/MaterialRepositoryPort.java)
+  * [`BomRepositoryPort`](../../../src/main/java/com/example/demo/application/port/out/bom/BomRepositoryPort.java)
 * **基礎設施層 JPA 實體與儲存庫**：
-  * [`MaterialJpaEntity`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/persistence/material/entity/MaterialJpaEntity.java)
-  * [`BomJpaEntity`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/persistence/bom/entity/BomJpaEntity.java)
-  * [`BomItemJpaEntity`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/persistence/bom/entity/BomItemJpaEntity.java)
+  * [`MaterialJpaEntity`](../../../src/main/java/com/example/demo/infrastructure/persistence/material/entity/MaterialJpaEntity.java)
+  * [`BomJpaEntity`](../../../src/main/java/com/example/demo/infrastructure/persistence/bom/entity/BomJpaEntity.java)
+  * [`BomItemJpaEntity`](../../../src/main/java/com/example/demo/infrastructure/persistence/bom/entity/BomItemJpaEntity.java)
 * **基礎設施層適配器**：
-  * [`MaterialRepositoryAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/bom/MaterialRepositoryAdapter.java)
-  * [`BomRepositoryAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/bom/BomRepositoryAdapter.java)
+  * [`MaterialRepositoryAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/bom/MaterialRepositoryAdapter.java)
+  * [`BomRepositoryAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/bom/BomRepositoryAdapter.java)
 
 ---
 

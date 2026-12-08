@@ -32,7 +32,7 @@ flowchart TD
 
 ### 設計核心原則：
 1. **零領域侵入 (Zero Domain Pollution)**：Domain Aggregate 保持 100% 純粹（`AGENTS.md` Rule 1，禁止為報表添加 DTO 轉換邏輯或 `@JsonProperty` 等技術標籤）。
-2. **六角形架構解耦 (Hexagonal Architecture)**：應用層僅定義標準輸出埠 [`ExcelTemplateFieldMapperPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/template/ExcelTemplateFieldMapperPort.java) 與不可變規格模型，底層屬性萃取與反射快取隔離於基礎設施層。
+2. **六角形架構解耦 (Hexagonal Architecture)**：應用層僅定義標準輸出埠 [`ExcelTemplateFieldMapperPort`](../../../src/main/java/com/example/demo/application/port/out/template/ExcelTemplateFieldMapperPort.java) 與不可變規格模型，底層屬性萃取與反射快取隔離於基礎設施層。
 3. **無痛維護與熱生效**：支援程式碼端 **Fluent Java DSL** 與外部 **動態 JSON/YAML 設定檔**，當使用者或多租戶需要調整對應欄位時，0 行程式碼改動即可完成適配。
 
 ---
@@ -373,12 +373,12 @@ sequenceDiagram
 
 | 測試類別 | 測試案例數 | 驗證範疇與情境 |
 | :--- | :--- | :--- |
-| [`FieldConverterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/mapping/converter/FieldConverterTest.java) | 4 | 驗證 `CurrencyFieldConverter` (千分位/小數/貨幣)、`DateFormatFieldConverter` (LocalDate/LocalDateTime/Instant)、`EnumDictionaryConverter` (MaterialCategory/MaterialStatus/BomStatus/動態字典註冊)、`MaskingFieldConverter` (機密遮罩)。 |
-| [`ValueObjectSmartUnboxerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/mapping/engine/ValueObjectSmartUnboxerTest.java) | 1 | 驗證 `MaterialCode`, `Money`, `Quantity`, `ScrapRate`, `BomVersion`, `BomId`, `UnitOfMeasure` 等 Value Object 自動智慧開箱提取基本型別。 |
-| [`JxlsFieldMappingEngineTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/mapping/engine/JxlsFieldMappingEngineTest.java) | 2 | 驗證純 Java 領域聚合根 `Material` 經過 Fluent DSL 映射後的屬性導航、格式轉換、SpEL 虛擬表達式跨欄求值與預設值保底。 |
-| [`JsonTemplateMappingLoaderTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/mapping/registry/JsonTemplateMappingLoaderTest.java) | 2 | 驗證外部 JSON 字串反序列化為 `TemplateMappingDefinition` Record 與雙向 Round-trip 序列化一致性。 |
-| [`JxlsFieldMappingAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/template/JxlsFieldMappingAdapterTest.java) | 1 | 驗證應用層輸出埠 `ExcelTemplateFieldMapperPort` 與基礎設施適配器之端到端合約調用。 |
-| [`JxlsFieldMappingIntegrationTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/template/JxlsFieldMappingIntegrationTest.java) | 1 | **端到端整合測試**：使用 3 筆純領域 Material 聚合根，透過動態 Mapping 規格產製 Context Map，結合實體 `material_master.xlsx` 範本經由 `JxlsTemplateWriterAdapter` 渲染，以 Apache POI 驗證資料列正確展開為 3 列且動態加總公式平移擴展為 `=SUM(G4:G6)`。 |
+| [`FieldConverterTest`](../../../src/test/java/com/example/demo/infrastructure/template/mapping/converter/FieldConverterTest.java) | 4 | 驗證 `CurrencyFieldConverter` (千分位/小數/貨幣)、`DateFormatFieldConverter` (LocalDate/LocalDateTime/Instant)、`EnumDictionaryConverter` (MaterialCategory/MaterialStatus/BomStatus/動態字典註冊)、`MaskingFieldConverter` (機密遮罩)。 |
+| [`ValueObjectSmartUnboxerTest`](../../../src/test/java/com/example/demo/infrastructure/template/mapping/engine/ValueObjectSmartUnboxerTest.java) | 1 | 驗證 `MaterialCode`, `Money`, `Quantity`, `ScrapRate`, `BomVersion`, `BomId`, `UnitOfMeasure` 等 Value Object 自動智慧開箱提取基本型別。 |
+| [`JxlsFieldMappingEngineTest`](../../../src/test/java/com/example/demo/infrastructure/template/mapping/engine/JxlsFieldMappingEngineTest.java) | 2 | 驗證純 Java 領域聚合根 `Material` 經過 Fluent DSL 映射後的屬性導航、格式轉換、SpEL 虛擬表達式跨欄求值與預設值保底。 |
+| [`JsonTemplateMappingLoaderTest`](../../../src/test/java/com/example/demo/infrastructure/template/mapping/registry/JsonTemplateMappingLoaderTest.java) | 2 | 驗證外部 JSON 字串反序列化為 `TemplateMappingDefinition` Record 與雙向 Round-trip 序列化一致性。 |
+| [`JxlsFieldMappingAdapterTest`](../../../src/test/java/com/example/demo/infrastructure/adapter/template/JxlsFieldMappingAdapterTest.java) | 1 | 驗證應用層輸出埠 `ExcelTemplateFieldMapperPort` 與基礎設施適配器之端到端合約調用。 |
+| [`JxlsFieldMappingIntegrationTest`](../../../src/test/java/com/example/demo/infrastructure/adapter/template/JxlsFieldMappingIntegrationTest.java) | 1 | **端到端整合測試**：使用 3 筆純領域 Material 聚合根，透過動態 Mapping 規格產製 Context Map，結合實體 `material_master.xlsx` 範本經由 `JxlsTemplateWriterAdapter` 渲染，以 Apache POI 驗證資料列正確展開為 3 列且動態加總公式平移擴展為 `=SUM(G4:G6)`。 |
 
 全模組總測試量已提升至 **249 項測試全數通過（`BUILD SUCCESS`）**。
 

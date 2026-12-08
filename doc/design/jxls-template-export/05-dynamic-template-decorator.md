@@ -34,7 +34,7 @@ flowchart TD
 2. **底稿相容性 (Base Template Compatibility)**：支援雙模式：
    * **純空白生成模式**：自空白活頁簿從無到有動態建構表頭與資料列。
    * **企業底稿修飾模式**：基於已包含公司 Logo、浮水印與列印頁首頁尾的通用底稿，自動尋找目標區域並動態注入 JXLS 批註。
-3. **六角形架構隔離**：應用層透過 [`ExcelTemplateDecoratorPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/) 派發規格，底層 POI 的 `DrawingPatriarch`、`Comment` 與儲存格樣式組裝完全封裝在基礎設施層。
+3. **六角形架構隔離**：應用層透過 [`ExcelTemplateDecoratorPort`](../../../src/main/java/com/example/demo/application/port/out/) 派發規格，底層 POI 的 `DrawingPatriarch`、`Comment` 與儲存格樣式組裝完全封裝在基礎設施層。
 
 ---
 

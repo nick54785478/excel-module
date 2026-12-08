@@ -1,12 +1,12 @@
 # 維度一 Part 3：宣告式模型自動探測、別名註冊表與動態工作表路由 (Sheet Model Registry & Auto-Discovery)
 
-> 📌 本文件座落於 [`doc/design/declarative-bean-mapping/03-sheet-model-registry.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping/03-sheet-model-registry.md)，屬於「維度一：宣告式物件映射」之【Part 3：宣告式模型自動探測、別名註冊表與動態工作表路由】。  
+> 📌 本文件座落於 [`doc/design/declarative-bean-mapping/03-sheet-model-registry.md`](03-sheet-model-registry.md)，屬於「維度一：宣告式物件映射」之【Part 3：宣告式模型自動探測、別名註冊表與動態工作表路由】。  
 > 詳述六角形架構 Outbound Port、基礎設施層三層比對適配器、Spring ASM 位元組碼自動掃描裝配與表現層動態多模型調度機制。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度一：宣告式物件映射架構總覽 (declarative-bean-mapping.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping.md)  
-> • 註解與反射快取：👉 [維度一 Part 1：宣告式註解、雙層反射快取與型別容錯轉換 (01-reflection-cache-and-converters.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping/01-reflection-cache-and-converters.md)  
-> • UseCase 與 REST 端點：👉 [維度一 Part 2：應用層 UseCase、CQRS 服務調度與 REST 端點 (02-ports-usecases-and-rest-binding.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping/02-ports-usecases-and-rest-binding.md)
+> • 模組入口主文件：👉 [維度一：宣告式物件映射架構總覽 (declarative-bean-mapping.md)](../declarative-bean-mapping.md)  
+> • 註解與反射快取：👉 [維度一 Part 1：宣告式註解、雙層反射快取與型別容錯轉換 (01-reflection-cache-and-converters.md)](01-reflection-cache-and-converters.md)  
+> • UseCase 與 REST 端點：👉 [維度一 Part 2：應用層 UseCase、CQRS 服務調度與 REST 端點 (02-ports-usecases-and-rest-binding.md)](02-ports-usecases-and-rest-binding.md)
 
 ---
 
@@ -62,7 +62,7 @@ flowchart TD
 ```
 
 ### 2.1 應用層輸出埠：`ExcelSheetModelRegistryPort`
-座落於 [`com.example.demo.application.port.out.core.ExcelSheetModelRegistryPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/core/ExcelSheetModelRegistryPort.java)：
+座落於 [`com.example.demo.application.port.out.core.ExcelSheetModelRegistryPort`](../../../src/main/java/com/example/demo/application/port/out/core/ExcelSheetModelRegistryPort.java)：
 * **純粹 Java 契約**：嚴格遵守 `AGENTS.md` 規則 18，**零框架與零外層技術依賴**，僅使用 Java 核心型別（`Class<?>`、`String`、`Optional`、`List`）。
 * **核心方法合約**：
   - `Optional<Class<?>> findModelClass(String sheetName)`：依據工作表名稱或別名查找對應之模型類別。
@@ -71,7 +71,7 @@ flowchart TD
   - `default boolean supports(String sheetName)`：快速檢驗指定工作表名稱是否具備對應模型。
 
 ### 2.2 基礎設施層適配器：`ExcelSheetModelRegistryAdapter`
-座落於 [`com.example.demo.infrastructure.adapter.core.ExcelSheetModelRegistryAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/ExcelSheetModelRegistryAdapter.java)：
+座落於 [`com.example.demo.infrastructure.adapter.core.ExcelSheetModelRegistryAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/core/ExcelSheetModelRegistryAdapter.java)：
 * **倒排索引建構**：於建構時自動解析傳入模型清單的 `@ExcelSheet` 註解，抽取 `value()`、`name()`、`aliases()` 以及類別 `getSimpleName()` 建立多維索引。
 * **三層高效比對演算法**：
   1. **第一層（$O(1)$ 精確規格化匹配）**：
@@ -82,7 +82,7 @@ flowchart TD
      將所有已註冊別名依字串長度**由長至短**（Descending Length）排序，當活頁簿工作表名稱包含修飾詞（如 `"2026年多階層BOM展開清單(最新版)"`）時，保證最長且最精確之別名優先命中。
 
 ### 2.3 全域配置層：`ExcelSheetModelConfiguration`
-座落於 [`com.example.demo.config.ExcelSheetModelConfiguration`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/config/ExcelSheetModelConfiguration.java)：
+座落於 [`com.example.demo.config.ExcelSheetModelConfiguration`](../../../src/main/java/com/example/demo/config/ExcelSheetModelConfiguration.java)：
 * **遵守規則 40-41 (The Dirtiest Layer)**：將所有 Spring 框架技術、位元組碼掃描與 Bean 裝配集中隔離於 `config/`，保證外層不侵入核心。
 * **Zero-Config ASM 自動探測**：
   利用 Spring 的 `ClassPathScanningCandidateComponentProvider` 搭配 `AnnotationTypeFilter(ExcelSheet.class)`，在應用程式啟動時掃描套件（預設 `com.example.demo.application.shared.model`），自動探測所有宣告式模型並動態註冊：
@@ -100,7 +100,7 @@ flowchart TD
 
 ## 3. 表現層動態模型調度 (Presentation Dynamic Model Dispatching)
 
-在表現層控制器（如 [`MaterialBomExcelController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/bom/MaterialBomExcelController.java)）中，控制器建構子依賴注入 `ExcelSheetModelRegistryPort`，調度時完全透過 Port 取得目標 Model Class：
+在表現層控制器（如 [`MaterialBomExcelController`](../../../src/main/java/com/example/demo/presentation/controller/bom/MaterialBomExcelController.java)）中，控制器建構子依賴注入 `ExcelSheetModelRegistryPort`，調度時完全透過 Port 取得目標 Model Class：
 
 ```java
 // ✅ 優雅調度：表現層無任何寫死字串比對，全依賴模型元數據註冊表
@@ -159,7 +159,7 @@ public class BomItemExcelModel { ... }
 
 本機制已撰寫完整的單元與整合測試，覆蓋所有路由情境：
 
-### 5.1 適配器單元測試：[`ExcelSheetModelRegistryAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/core/ExcelSheetModelRegistryAdapterTest.java)
+### 5.1 適配器單元測試：[`ExcelSheetModelRegistryAdapterTest`](../../../src/test/java/com/example/demo/infrastructure/adapter/core/ExcelSheetModelRegistryAdapterTest.java)
 | 測試情境 (Scenario) | 驗證重點 | 預期結果 |
 | :--- | :--- | :--- |
 | `shouldFindModelByExactName` | 傳入精確定義之 `@ExcelSheet.value()` | 成功命中對應 Model Class |
@@ -171,6 +171,6 @@ public class BomItemExcelModel { ... }
 | `shouldReturnEmptyForUnknownSheet` | 傳入未註冊之無效工作表名稱 (如 `"NonExistentSheet"`) | 安全回傳 `Optional.empty()` |
 | `shouldHandleNullAndEmptyGracefully` | 傳入 `null` 或空白字串 | 安全回傳 `Optional.empty()`，不拋出非預期例外 |
 
-### 5.2 控制器整合測試：[`MaterialBomExcelControllerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/presentation/controller/bom/MaterialBomExcelControllerTest.java)
+### 5.2 控制器整合測試：[`MaterialBomExcelControllerTest`](../../../src/test/java/com/example/demo/presentation/controller/bom/MaterialBomExcelControllerTest.java)
 * 驗證在 `POST /materials/import` 與 `POST /bom-items/import` 端點傳入包含自訂別名的工作表時，控制器皆能依賴 `ExcelSheetModelRegistryPort` 自動導流至對應的宣告式模型與回應 Resource。
 

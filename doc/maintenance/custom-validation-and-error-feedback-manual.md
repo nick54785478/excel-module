@@ -3,8 +3,8 @@
 > 📌 **文件位置**：`doc/maintenance/custom-validation-and-error-feedback-manual.md`  
 > 🎯 **適用對象**：後端開發人員、系統維運人員、前端整合工程師、測試工程師  
 > 🏷️ **核心技術**：Java 21 Record、EasyRules 規則引擎、Apache POI SXSSF、Clean Architecture  
-> 📖 **測試操作手冊**：[`doc/test/custom_validation_testing_guide.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/test/custom_validation_testing_guide.md)  
-> 📁 **實體測試範本**：[`doc/template/README.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/README.md)
+> 📖 **測試操作手冊**：[`doc/test/custom_validation_testing_guide.md`](../test/custom_validation_testing_guide.md)  
+> 📁 **實體測試範本**：[`doc/template/README.md`](../template/README.md)
 
 ---
 
@@ -56,7 +56,7 @@ flowchart LR
 
 ## 3. 開發指南：4 步驟新增自訂業務規則
 
-模組已在 [`infrastructure/validator/rules/`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/validator/rules/) 封裝了泛型抽象基類 [`AbstractExcelRowValidationRule<T>`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/validator/rules/AbstractExcelRowValidationRule.java)。新增自訂規則時，**不需修改任何既有 Service 或 Controller**。
+模組已在 [`infrastructure/validator/rules/`](../../src/main/java/com/example/demo/infrastructure/validator/rules/) 封裝了泛型抽象基類 [`AbstractExcelRowValidationRule<T>`](../../src/main/java/com/example/demo/infrastructure/validator/rules/AbstractExcelRowValidationRule.java)。新增自訂規則時，**不需修改任何既有 Service 或 Controller**。
 
 ### 步驟 1：建立規則類別並繼承抽象基類
 指定目標資料模型類別（支援 JavaBean 與 Java 21 Record）：
@@ -117,7 +117,7 @@ public class OrderAmountValidationRule extends AbstractExcelRowValidationRule<Or
 
 ## 4. 錯誤事實模型與視覺化回標機制
 
-### 4.1 錯誤事實載體：[`ExcelRowError`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/model/validation/ExcelRowError.java)
+### 4.1 錯誤事實載體：[`ExcelRowError`](../../src/main/java/com/example/demo/application/shared/model/validation/ExcelRowError.java)
 ```java
 public record ExcelRowError(
     int rowIndex,        // 1-based 列號 (對齊 Excel 實際行數)
@@ -130,7 +130,7 @@ public record ExcelRowError(
 ```
 
 ### 4.2 回標檔視覺化標準
-由 [`PoiExcelErrorMarkerAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/PoiExcelErrorMarkerAdapter.java) 負責繪製：
+由 [`PoiExcelErrorMarkerAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/validation/PoiExcelErrorMarkerAdapter.java) 負責繪製：
 * **出錯儲存格樣式**：
   * 背景填色：淡紅色 (`#FFC7CE` / `IndexedColors.ROSE`)
   * 字體樣式：粗體深紅字 (`#9C0006` / `IndexedColors.DARK_RED`)
@@ -143,7 +143,7 @@ public record ExcelRowError(
 
 ## 5. 對外 REST API 調用手冊
 
-控制器具體落地於 [`ExcelValidationController.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/validation/ExcelValidationController.java)，遵循 OCP 開放封閉原則，收斂為 5 隻核心端點：
+控制器具體落地於 [`ExcelValidationController.java`](../../src/main/java/com/example/demo/presentation/controller/validation/ExcelValidationController.java)，遵循 OCP 開放封閉原則，收斂為 5 隻核心端點：
 
 ### 5.1 OCP 統一動態範本校驗 API (支援 orders, products, materials, boms 等所有業務)
 
@@ -217,7 +217,7 @@ public record ExcelRowError(
 
 ## 6. 與工作區模組協同策略
 
-當專案引入工作區的 [`customized-validation-module`](file:///d:/桌面/ModuleWorkSpace/customized-validation-module/README.md) 時，兩者協同分工如下：
+當專案引入工作區的 `customized-validation-module` 時，兩者協同分工如下：
 
 ```text
 [使用者上傳 Excel]
@@ -257,7 +257,7 @@ public List<ExcelRowError> createErrors(OrderModel order, ExcelValidationContext
 ```
 
 ### Q3：整表唯一性（防重複）要在哪裡寫？
-對於跨列防重複或加總對帳等整表約束，請實作應用層 Outbound Port [`ExcelSheetValidatorPort<T>`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/validation/ExcelSheetValidatorPort.java)，並透過 `context.allRows()` 走訪整表快照進行重複性過濾。
+對於跨列防重複或加總對帳等整表約束，請實作應用層 Outbound Port [`ExcelSheetValidatorPort<T>`](../../src/main/java/com/example/demo/application/port/out/validation/ExcelSheetValidatorPort.java)，並透過 `context.allRows()` 走訪整表快照進行重複性過濾。
 
 ---
 
@@ -269,11 +269,11 @@ public List<ExcelRowError> createErrors(OrderModel order, ExcelValidationContext
 
 | 類別 / 註解 | 套件與架構分層 | 職責與用途 |
 | :--- | :--- | :--- |
-| [`@ValidateExcel`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/annotation/validation/ValidateExcel.java) | `application/annotation/validation/` | 宣告於方法上方，指定目標模型 `model()`、處置策略 `action()` 與回標檔名。 |
-| [`@ValidatedExcelData`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/annotation/validation/ValidatedExcelData.java) | `application/annotation/validation/` | 宣告於 Controller 方法參數，由 Spring MVC 與 AOP 自動注入 100% 合格之模型清單。 |
-| [`ExcelValidationAspect`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/aspect/ExcelValidationAspect.java) | `presentation/aspect/` | 表現層前置防衛切面（Inbound Guard），前置攔截 `MultipartFile`，依策略執行自動回標短路或例外拋出。 |
-| [`ExcelValidationContextHolder`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/context/ExcelValidationContextHolder.java) | `application/shared/context/` | `ThreadLocal` 執行緒上下文保持器，安全透傳合格檢核結果，防範記憶體洩漏。 |
-| [`ValidatedExcelDataArgumentResolver`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/resolver/ValidatedExcelDataArgumentResolver.java) | `presentation/resolver/` | Spring MVC 自訂參數解析器，支援直接綁定 `List<T>` 免去反射建構例外。 |
+| [`@ValidateExcel`](../../src/main/java/com/example/demo/application/annotation/validation/ValidateExcel.java) | `application/annotation/validation/` | 宣告於方法上方，指定目標模型 `model()`、處置策略 `action()` 與回標檔名。 |
+| [`@ValidatedExcelData`](../../src/main/java/com/example/demo/application/annotation/validation/ValidatedExcelData.java) | `application/annotation/validation/` | 宣告於 Controller 方法參數，由 Spring MVC 與 AOP 自動注入 100% 合格之模型清單。 |
+| [`ExcelValidationAspect`](../../src/main/java/com/example/demo/presentation/aspect/ExcelValidationAspect.java) | `presentation/aspect/` | 表現層前置防衛切面（Inbound Guard），前置攔截 `MultipartFile`，依策略執行自動回標短路或例外拋出。 |
+| [`ExcelValidationContextHolder`](../../src/main/java/com/example/demo/application/shared/context/ExcelValidationContextHolder.java) | `application/shared/context/` | `ThreadLocal` 執行緒上下文保持器，安全透傳合格檢核結果，防範記憶體洩漏。 |
+| [`ValidatedExcelDataArgumentResolver`](../../src/main/java/com/example/demo/presentation/resolver/ValidatedExcelDataArgumentResolver.java) | `presentation/resolver/` | Spring MVC 自訂參數解析器，支援直接綁定 `List<T>` 免去反射建構例外。 |
 
 ### 8.2 兩種攔截處置策略 (OnErrorAction)
 
@@ -297,6 +297,6 @@ public ResponseEntity<ExcelValidatedResource> importOrders(
 
 #### 模式 2：THROW_EXCEPTION（全域例外轉譯）
 * **適用場景**：前後端分離 SPA 系統或微服務 RPC 呼叫。
-* **行為**：若發現資料違規，切面拋出 [`ExcelValidationFailedException`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/exception/ExcelValidationFailedException.java)，由 [`GlobalExceptionHandler`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/exception/GlobalExceptionHandler.java) 統一攔截轉譯為 `HTTP 422 Unprocessable Entity` 全量錯誤 JSON。
+* **行為**：若發現資料違規，切面拋出 [`ExcelValidationFailedException`](../../src/main/java/com/example/demo/application/shared/exception/ExcelValidationFailedException.java)，由 [`GlobalExceptionHandler`](../../src/main/java/com/example/demo/presentation/exception/GlobalExceptionHandler.java) 統一攔截轉譯為 `HTTP 422 Unprocessable Entity` 全量錯誤 JSON。
 
 

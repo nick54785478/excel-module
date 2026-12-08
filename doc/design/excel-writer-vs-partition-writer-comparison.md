@@ -1,8 +1,8 @@
 # ExcelWriterPort 與 ExcelPartitionWriterPort 設計對比與選型指引 (Writer Ports Comparison & Decision Guide)
 
-> 📌 本文件座落於 [`doc/design/excel-writer-vs-partition-writer-comparison.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/excel-writer-vs-partition-writer-comparison.md)，深入比較 `excel-module` 中兩大寫入輸出埠（Outbound Ports）：  
-> 1. 底層單活頁簿序列化引擎埠：[`ExcelWriterPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/core/ExcelWriterPort.java)  
-> 2. 高並發管線與分片打包輸出埠：[`ExcelPartitionWriterPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/parallel/ExcelPartitionWriterPort.java)  
+> 📌 本文件座落於 [`doc/design/excel-writer-vs-partition-writer-comparison.md`](excel-writer-vs-partition-writer-comparison.md)，深入比較 `excel-module` 中兩大寫入輸出埠（Outbound Ports）：  
+> 1. 底層單活頁簿序列化引擎埠：[`ExcelWriterPort`](../../src/main/java/com/example/demo/application/port/out/core/ExcelWriterPort.java)  
+> 2. 高並發管線與分片打包輸出埠：[`ExcelPartitionWriterPort`](../../src/main/java/com/example/demo/application/port/out/parallel/ExcelPartitionWriterPort.java)  
 > 
 > 提供架構分層定位、核心機制差異、以及開發者在不同資料規模與業務場景下的**選型決策樹 (Decision Tree)**。
 
@@ -60,17 +60,17 @@ flowchart TD
 > [!NOTE]
 > **嚴格遵循六角形架構 (Hexagonal Architecture) 邊界規範**：  
 > 1. `ExcelWriterPort` 與 `ExcelPartitionWriterPort` 為應用層各自獨立之 Outbound Port，由應用層服務（`ApplicationService`）進行業務調度。
-> 2. 適配器 [`ParallelPartitionExcelWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/parallel/ParallelPartitionExcelWriterAdapter.java) **嚴禁取巧跨層依賴 `ExcelWriterPort`**。
-> 3. 基礎設施層於內部落地了專屬共用組件 [`ExcelStreamWriterEngine`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/engine/ExcelStreamWriterEngine.java)，提供單一活頁簿二進位序列化共用能力（支援 POI SXSSF 與 FastExcel 雙實作），由適配器在 Infrastructure 內部調用，達成 100% 程式碼複用與純淨的分層解耦。
+> 2. 適配器 [`ParallelPartitionExcelWriterAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/parallel/ParallelPartitionExcelWriterAdapter.java) **嚴禁取巧跨層依賴 `ExcelWriterPort`**。
+> 3. 基礎設施層於內部落地了專屬共用組件 [`ExcelStreamWriterEngine`](../../src/main/java/com/example/demo/infrastructure/engine/ExcelStreamWriterEngine.java)，提供單一活頁簿二進位序列化共用能力（支援 POI SXSSF 與 FastExcel 雙實作），由適配器在 Infrastructure 內部調用，達成 100% 程式碼複用與純淨的分層解耦。
 
 ---
 
 ## 2. 深度特性維度對比矩陣 (Comprehensive Feature Comparison)
 
-| 比較維度 | [`ExcelWriterPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/core/ExcelWriterPort.java) | [`ExcelPartitionWriterPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/parallel/ExcelPartitionWriterPort.java) |
+| 比較維度 | [`ExcelWriterPort`](../../src/main/java/com/example/demo/application/port/out/core/ExcelWriterPort.java) | [`ExcelPartitionWriterPort`](../../src/main/java/com/example/demo/application/port/out/parallel/ExcelPartitionWriterPort.java) |
 | :--- | :--- | :--- |
 | **核心職責** | 專注於**「單一 Excel 活頁簿 (.xlsx) 的二進位序列化與記憶體沖刷」**。 | 專注於**「多執行緒平行查 DB、背壓佇列管線 (模式 A) 與多活頁簿 ZIP 分片打包 (模式 B)」**。 |
-| **資料提供模式** | **被動式提供 (Push / Passive Iterable)**：<br/>呼叫端必須事先備妥資料清單 (`List<List<Object>>`)，或提供被動拉取的 `Iterable<List<Object>>`。 | **主動式拉取 (Pull via SPI)**：<br/>接收函數式提供者 [`ExcelChunkProvider`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/pipeline/ExcelChunkProvider.java)，由適配器內部多執行緒主動按 offset/limit 平行查詢。 |
+| **資料提供模式** | **被動式提供 (Push / Passive Iterable)**：<br/>呼叫端必須事先備妥資料清單 (`List<List<Object>>`)，或提供被動拉取的 `Iterable<List<Object>>`。 | **主動式拉取 (Pull via SPI)**：<br/>接收函數式提供者 [`ExcelChunkProvider`](../../src/main/java/com/example/demo/application/shared/pipeline/ExcelChunkProvider.java)，由適配器內部多執行緒主動按 offset/limit 平行查詢。 |
 | **執行緒模型** | **純單執行緒循序寫入 (Single-Threaded)**：<br/>實作類別內部不建立、不管理任何執行緒池，完全由調用者所在執行緒執行。 | **多執行緒主動並行 (Multi-Threaded Concurrent)**：<br/>內部管理專用 `ExecutorService`，協調多個生產者執行緒並發查 DB，並由單一專屬消費者執行緒寫入。 |
 | **背壓與防 OOM** | 依賴呼叫端自身控制資料產出頻率，適配器僅負責定期 `flush()` 沖刷磁碟。 | 內建 `ArrayBlockingQueue` 有界佇列。當資料庫查詢過快時**自動阻塞生產者**，嚴格保證固定記憶體佔用。 |
 | **異常中斷機制** | 傳統單執行緒例外拋出。 | **毒丸模式 (Poison Pill) 與多執行緒異常傳播**：任何查詢緒異常時立即喚醒消費者中止，杜絕死鎖。 |

@@ -1,12 +1,12 @@
-﻿# Excel 企業級報表樣式、動態公式、安全防護與 BOM 成本分析 API 測試手冊 (Template, Styles, Security & BOM Cost Analysis Testing Guide)
+# Excel 企業級報表樣式、動態公式、安全防護與 BOM 成本分析 API 測試手冊 (Template, Styles, Security & BOM Cost Analysis Testing Guide)
 
-> 📌 **文件位置**：[`doc/test/template_styles_and_security_testing_guide.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/test/template_styles_and_security_testing_guide.md)  
+> 📌 **文件位置**：[`doc/test/template_styles_and_security_testing_guide.md`](template_styles_and_security_testing_guide.md)  
 > 🎯 **適用對象**：測試工程師 (QA)、後端研發人員、前端開發人員、成本會計與資安審計人員  
 > 📖 **相關參考文件**：
-> * 模組入口主架構文件：👉 [`doc/design/template-styles-and-security.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security.md)
-> * 底層引擎規範：👉 [`doc/design/template-styles-and-security/01-engine-styles-and-protection.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security/01-engine-styles-and-protection.md)
-> * 報表裝飾策略工廠模式：👉 [`doc/design/template-styles-and-security/02-customizable-report-decorator.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security/02-customizable-report-decorator.md)
-> * 領域聚合根設計：👉 [`doc/design/material-bom-aggregate/01-domain-aggregates-and-entities.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/material-bom-aggregate/01-domain-aggregates-and-entities.md)
+> * 模組入口主架構文件：👉 [`doc/design/template-styles-and-security.md`](../design/template-styles-and-security.md)
+> * 底層引擎規範：👉 [`doc/design/template-styles-and-security/01-engine-styles-and-protection.md`](../design/template-styles-and-security/01-engine-styles-and-protection.md)
+> * 報表裝飾策略工廠模式：👉 [`doc/design/template-styles-and-security/02-customizable-report-decorator.md`](../design/template-styles-and-security/02-customizable-report-decorator.md)
+> * 領域聚合根設計：👉 [`doc/design/material-bom-aggregate/01-domain-aggregates-and-entities.md`](../design/material-bom-aggregate/01-domain-aggregates-and-entities.md)
 
 ---
 
@@ -82,7 +82,7 @@ flowchart TD
 
 ## 2. REST API 測試端點總覽
 
-控制器類別：[`ExcelReportController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/report/ExcelReportController.java)  
+控制器類別：[`ExcelReportController`](../../src/main/java/com/example/demo/presentation/controller/report/ExcelReportController.java)  
 基礎路徑 (Base URL)：`http://localhost:8080/api/v1/excel/reports`
 
 | # | HTTP 方法 | 端點路徑 (Endpoint) | 功能說明 | 核心展示特性 | 預期回應 |
@@ -98,7 +98,7 @@ flowchart TD
 
 ## 3. 領域聚合根與實機測試資料集
 
-本專案於啟動時已由 [`src/main/resources/sql/material_bom_test_data.sql`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/resources/sql/material_bom_test_data.sql) 預載了完整資料集：
+本專案於啟動時已由 [`src/main/resources/sql/material_bom_test_data.sql`](../../src/main/resources/sql/material_bom_test_data.sql) 預載了完整資料集：
 
 ### 3.1 代表性母件料號：`MAT-FG-001`
 * **母件品名**：`4K 專業商用巡檢無人機旗艦裝配 (PRO-4K)`
@@ -351,7 +351,7 @@ Spring Boot 服務啟動後，已自動整合 SpringDoc OpenAPI 3.0：
 
 ## 7. Postman 測試腳本與自動斷言設計
 
-本專案測試集合位於 [`doc/test/excel_bom_module_postman_collection.json`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/test/excel_bom_module_postman_collection.json)，在 Postman 的 **Tests** 標籤頁內建了以下自動斷言腳本：
+本專案測試集合位於 [`doc/test/excel_bom_module_postman_collection.json`](excel_bom_module_postman_collection.json)，在 Postman 的 **Tests** 標籤頁內建了以下自動斷言腳本：
 
 ```javascript
 // 1. 斷言 HTTP 狀態碼為 200 OK
@@ -426,7 +426,7 @@ pm.test("Binary response size is valid (> 4KB)", function () {
 
 ### Q4: 如何自訂新的報表風格（例如集團財務需要的墨綠色主題）？
 * **擴充方式**：
-  1. 於 `infrastructure/report/` 建立新類別實作 [`ExcelReportDecoratorStrategy`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/strategy/ExcelReportDecoratorStrategy.java)。
+  1. 於 `infrastructure/report/` 建立新類別實作 [`ExcelReportDecoratorStrategy`](../../src/main/java/com/example/demo/application/shared/strategy/ExcelReportDecoratorStrategy.java)。
   2. 標註 `@Component` 並賦予唯一識別鍵（如 `BOM_COST_ANALYSIS:GREEN`）。
   3. Spring 容器啟動時自動收錄，**完全無需修改任何現有 Service 或 Controller 程式碼**！
 

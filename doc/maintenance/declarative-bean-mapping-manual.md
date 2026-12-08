@@ -21,7 +21,7 @@
 在傳統試算表處理中，開發者常被迫直接操作二維矩陣 `List<List<Object>>` 或字串字典 `Map<String, Object>`。這帶來了顯著缺點：缺少編譯期型別安全、容易因欄位拼寫錯誤引發 `NullPointerException`，且需反覆撰寫字串轉日期、數值等樣板代碼。
 
 ### 本機制核心特色：
-* **宣告式標註**：透過 [`@ExcelSheet`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/annotation/mapping/ExcelSheet.java) 與 [`@ExcelColumn`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/annotation/mapping/ExcelColumn.java) 標記業務實體，全自動完成活頁簿結構對齊。
+* **宣告式標註**：透過 [`@ExcelSheet`](../../src/main/java/com/example/demo/application/annotation/mapping/ExcelSheet.java) 與 [`@ExcelColumn`](../../src/main/java/com/example/demo/application/annotation/mapping/ExcelColumn.java) 標記業務實體，全自動完成活頁簿結構對齊。
 * **雙軌原生支援**：
   * **JavaBean 模式**：標準 POJO（無參建構子 + Getter/Setter 反射）。
   * **Java 21 Record 模式**：不可變 Record（透過規範建構子 Canonical Constructor 自動依序組裝）。
@@ -126,7 +126,7 @@ public record ProductRecordModel(
 
 ## 4. 應用層調用指南 (Assembler API)
 
-模組提供了靜態無狀態工具類 [`ExcelBeanAssembler`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java)，負責在應用層進行雙向資料轉換。
+模組提供了靜態無狀態工具類 [`ExcelBeanAssembler`](../../src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java)，負責在應用層進行雙向資料轉換。
 
 ### 4.1 匯入解析：將 Excel 讀取結果轉換為強型別清單
 ```java
@@ -162,7 +162,7 @@ byte[] excelBytes = excelWriterPort.write(new ExportExcelCommand("orders.xlsx", 
 
 ## 5. 智慧型別轉換與容錯機制
 
-[`ExcelBeanAssembler`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java) 內建容錯轉換器，支援各種非標準字串自動轉型：
+[`ExcelBeanAssembler`](../../src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java) 內建容錯轉換器，支援各種非標準字串自動轉型：
 
 1. **數值與金額容錯**：
    * 自動去除千分位逗號（`"1,234,567.89"` $\to$ `1234567.89`）。

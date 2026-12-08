@@ -1,11 +1,11 @@
 # 物料與 BOM 領域設計 Part 1：領域聚合根、實體與商業規則 (Domain Aggregates, Entities & Invariants)
 
-> 📌 本文件座落於 [`doc/design/material-bom-aggregate/01-domain-aggregates-and-entities.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/material-bom-aggregate/01-domain-aggregates-and-entities.md)，屬於「物料與多階層 BOM 領域驅動設計」之【Part 1：領域聚合根、實體與商業規則】。  
+> 📌 本文件座落於 [`doc/design/material-bom-aggregate/01-domain-aggregates-and-entities.md`](01-domain-aggregates-and-entities.md)，屬於「物料與多階層 BOM 領域驅動設計」之【Part 1：領域聚合根、實體與商業規則】。  
 > 詳述物料分類 (FG/SFG/RM)、多階層樹狀結構、防循環引用 (No Circular References)、`Material` 與 `Bom` 聚合根劃分、值物件設計與純 Java 業務防護邏輯。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 領域總覽主文件：👉 [物料與多階層 BOM 聚合設計總覽 (material_bom_aggregate_design.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/material_bom_aggregate_design.md)  
-> • 資料庫與六角形架構：👉 [物料與 BOM 領域設計 Part 2：資料庫設計、JPA 映射與六角形適配器 (02-hexagonal-ports-and-persistence.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/material-bom-aggregate/02-hexagonal-ports-and-persistence.md)
+> • 領域總覽主文件：👉 [物料與多階層 BOM 聚合設計總覽 (material_bom_aggregate_design.md)](../material_bom_aggregate_design.md)  
+> • 資料庫與六角形架構：👉 [物料與 BOM 領域設計 Part 2：資料庫設計、JPA 映射與六角形適配器 (02-hexagonal-ports-and-persistence.md)](02-hexagonal-ports-and-persistence.md)
 
 ---
 
@@ -93,16 +93,16 @@ classDiagram
 
 ## 3. 聚合根與值物件設計 (純 Java，零框架依賴)
 
-座落於 [`com.example.demo.domain`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/domain)，零 Spring/JPA/Lombok 依賴：
+座落於 [`com.example.demo.domain`](../../../src/main/java/com/example/demo/domain)，零 Spring/JPA/Lombok 依賴：
 
 ### 3.1 `Material` 聚合根 (`domain/material/`)
-* **聚合根**：[`Material`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/domain/material/aggregate/root/Material.java)
+* **聚合根**：[`Material`](../../../src/main/java/com/example/demo/domain/material/aggregate/root/Material.java)
 * **值物件 (VO)**：`MaterialId`, `MaterialCode`, `MaterialCategory`, `UnitOfMeasure`, `Money`, `MaterialStatus`
 * **領域行為**：`create()`, `updateBasicInfo()`, `updateCost()`, `discontinue()`
 
 ### 3.2 `Bom` 聚合根 (`domain/bom/`)
-* **聚合根**：[`Bom`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/domain/bom/aggregate/root/Bom.java)
-* **內部實體 (Entity)**：[`BomItem`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/domain/bom/aggregate/entity/BomItem.java)
+* **聚合根**：[`Bom`](../../../src/main/java/com/example/demo/domain/bom/aggregate/root/Bom.java)
+* **內部實體 (Entity)**：[`BomItem`](../../../src/main/java/com/example/demo/domain/bom/aggregate/entity/BomItem.java)
 * **值物件 (VO)**：`BomId`, `BomVersion`, `BomStatus`, `Quantity`, `ScrapRate`
 * **關鍵防護邏輯**：
   * `addItem(...)`：檢核用量 > 0。

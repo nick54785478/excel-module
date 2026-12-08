@@ -1,7 +1,7 @@
 # Part 1：執行緒安全深入剖析與棧隔離設計 (Thread Safety & Stack Confinement)
 
-> 📌 本文件座落於 [`doc/design/thread-safety-and-concurrency/01-thread-safety-analysis-and-stack-confinement.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency/01-thread-safety-analysis-and-stack-confinement.md)，深入剖析 Apache POI 與 FastExcel 底層執行緒安全性，並說明本模組如何透過「無狀態單例」、「棧隔離」與「ThreadLocal 安全生命週期」達成 100% 的並發安全。  
-> 上層總覽請參閱：👉 [高並發與執行緒安全設計架構總覽 (thread-safety-and-concurrency.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency.md)。
+> 📌 本文件座落於 [`doc/design/thread-safety-and-concurrency/01-thread-safety-analysis-and-stack-confinement.md`](01-thread-safety-analysis-and-stack-confinement.md)，深入剖析 Apache POI 與 FastExcel 底層執行緒安全性，並說明本模組如何透過「無狀態單例」、「棧隔離」與「ThreadLocal 安全生命週期」達成 100% 的並發安全。  
+> 上層總覽請參閱：👉 [高並發與執行緒安全設計架構總覽 (thread-safety-and-concurrency.md)](../thread-safety-and-concurrency.md)。
 
 ---
 

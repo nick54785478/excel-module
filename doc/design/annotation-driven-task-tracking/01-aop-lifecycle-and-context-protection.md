@@ -1,11 +1,11 @@
 # 維度四 Part 1：宣告式註解、AOP 切面生命週期與執行緒上下文保護 (Annotation, AOP Lifecycle & Context Protection)
 
-> 📌 本文件座落於 [`doc/design/annotation-driven-task-tracking/01-aop-lifecycle-and-context-protection.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/annotation-driven-task-tracking/01-aop-lifecycle-and-context-protection.md)，屬於「維度四：非同步長任務與進度追蹤」之【Part 1：宣告式註解、AOP 切面生命週期與執行緒上下文保護】。  
+> 📌 本文件座落於 [`doc/design/annotation-driven-task-tracking/01-aop-lifecycle-and-context-protection.md`](01-aop-lifecycle-and-context-protection.md)，屬於「維度四：非同步長任務與進度追蹤」之【Part 1：宣告式註解、AOP 切面生命週期與執行緒上下文保護】。  
 > 詳述 `@TrackExcelTask` 宣告式註解系統、Spring AOP 環繞切面攔截、SpEL 動態參數解析、ThreadLocal 上下文管理器、巢狀防覆蓋機制 (Task Context Joining) 與串流沖刷自動進度同步。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度四：非同步長任務與進度追蹤架構總覽 (annotation-driven-task-tracking.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/annotation-driven-task-tracking.md)  
-> • 持久化與前端閉環：👉 [維度四 Part 2：JPA 持久化、REST 端點與前端非同步閉環 (02-persistence-api-and-frontend-lifecycle.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/annotation-driven-task-tracking/02-persistence-api-and-frontend-lifecycle.md)
+> • 模組入口主文件：👉 [維度四：非同步長任務與進度追蹤架構總覽 (annotation-driven-task-tracking.md)](../annotation-driven-task-tracking.md)  
+> • 持久化與前端閉環：👉 [維度四 Part 2：JPA 持久化、REST 端點與前端非同步閉環 (02-persistence-api-and-frontend-lifecycle.md)](02-persistence-api-and-frontend-lifecycle.md)
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## 2. 宣告式註解 `@TrackExcelTask` 規格
 
-座落於 [`com.example.demo.application.annotation.task.TrackExcelTask`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/annotation/task/TrackExcelTask.java)，宣告於方法層級：
+座落於 [`com.example.demo.application.annotation.task.TrackExcelTask`](../../../src/main/java/com/example/demo/application/annotation/task/TrackExcelTask.java)，宣告於方法層級：
 
 ```java
 package com.example.demo.application.annotation.task;
@@ -59,7 +59,7 @@ public @interface TrackExcelTask {
 
 ## 3. 切面攔截生命週期流程 (AOP Lifecycle & State Machine)
 
-座落於 [`com.example.demo.infrastructure.aspect.ExcelTaskTrackingAspect`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/aop/ExcelTaskTrackingAspect.java)：
+座落於 [`com.example.demo.infrastructure.aspect.ExcelTaskTrackingAspect`](../../../src/main/java/com/example/demo/infrastructure/aspect/ExcelTaskTrackingAspect.java)：
 
 ```mermaid
 sequenceDiagram
@@ -111,7 +111,7 @@ sequenceDiagram
 
 ## 4. 執行緒上下文傳遞與巢狀保護 (Task Context Joining)
 
-座落於 [`com.example.demo.application.shared.context.ExcelTaskContextHolder`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/context/ExcelTaskContextHolder.java)：
+座落於 [`com.example.demo.application.shared.context.ExcelTaskContextHolder`](../../../src/main/java/com/example/demo/application/shared/context/ExcelTaskContextHolder.java)：
 
 ```java
 public final class ExcelTaskContextHolder {

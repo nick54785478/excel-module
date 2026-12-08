@@ -1,7 +1,7 @@
 # 高並發與執行緒安全設計架構總覽 (Thread Safety & Concurrency Architecture)
 
-> 📌 本文件座落於 [`doc/design/thread-safety-and-concurrency.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency.md)，專門探討與規範 `excel-module` 在多執行緒、高並發 Web 請求以及巨量資料匯出情境下的**執行緒安全 (Thread Safety)** 與**並行加速架構 (Parallel Acceleration Architecture)**。  
-> 總體架構請參閱：👉 [Excel 模組架構設計與演進藍圖 (architecture-design.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/architecture-design.md)。
+> 📌 本文件座落於 [`doc/design/thread-safety-and-concurrency.md`](thread-safety-and-concurrency.md)，專門探討與規範 `excel-module` 在多執行緒、高並發 Web 請求以及巨量資料匯出情境下的**執行緒安全 (Thread Safety)** 與**並行加速架構 (Parallel Acceleration Architecture)**。  
+> 總體架構請參閱：👉 [Excel 模組架構設計與演進藍圖 (architecture-design.md)](architecture-design.md)。
 
 ---
 
@@ -41,13 +41,13 @@ flowchart TD
 
 ## 2. 專題子文件導讀與跳轉索引 (Specialized Documentation Navigation)
 
-詳細技術分析與實作程式碼指引已切分收納於專屬目錄 [`doc/design/thread-safety-and-concurrency/`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency/) 中：
+詳細技術分析與實作程式碼指引已切分收納於專屬目錄 [`doc/design/thread-safety-and-concurrency/`](thread-safety-and-concurrency/) 中：
 
 | 專題技術文件 | 核心關注點 | 適合閱讀對象 | 涵蓋核心元件 |
 | :--- | :--- | :--- | :--- |
-| 👉 **[Part 1：執行緒安全深入剖析與棧隔離設計 (01-thread-safety-analysis-and-stack-confinement.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency/01-thread-safety-analysis-and-stack-confinement.md)** | **底層安全機制與防禦架構**<br/>• SXSSF 與 FastExcel 非執行緒安全深度原理解析<br/>• 無狀態單例與棧隔離 (Stack Confinement) 保證<br/>• `ThreadLocal` 任務上下文生命週期與防污染清除<br/>• `ConcurrentHashMap` 反射中繼資料快取執行緒安全 | 系統架構師、核心中台工程師、高並發後端專家 | `PoiSxssfWriterAdapter`<br/>`FastExcelWriterAdapter`<br/>`ExcelTaskContextHolder`<br/>`ExcelBeanAssembler` |
-| 👉 **[Part 2：生產者-消費者管線與多活頁簿 ZIP 分片 (02-producer-consumer-and-multithread-zip-partition.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency/02-producer-consumer-and-multithread-zip-partition.md)** | **巨量資料並行加速實作指引**<br/>• 模式 A：平行查 DB + 單緒循序串流寫入 (生產者-消費者)<br/>• 模式 B：多檔案平行產製 + ZIP 串流打包 (分片平行)<br/>• 組合拳模式 A + B：突破 Excel 104 萬列天花板的極致架構<br/>• 實戰程式碼示範、Poison Pill 終止與例外處置 | 大數據匯出開發者、批次排程工程師、效能調優人員 | `WriteStreamExcelCommand`<br/>`BlockingQueue`<br/>`ZipOutputStream`<br/>`SXSSFWorkbook` |
-| 👉 **[選型指引：ExcelWriterPort 與 ExcelPartitionWriterPort 設計對比 (excel-writer-vs-partition-writer-comparison.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/excel-writer-vs-partition-writer-comparison.md)** | **輸出埠特性比較與選型指引**<br/>• 單檔序列化 vs 高並發並行調度<br/>• 架構選型決策樹 (Decision Tree)<br/>• 典型場景使用建議與代碼模式對照 | 架構師、資深開發者、業務開發工程師 | `ExcelWriterPort`<br/>`ExcelPartitionWriterPort`<br/>`ParallelPartitionExcelWriterAdapter` |
+| 👉 **[Part 1：執行緒安全深入剖析與棧隔離設計 (01-thread-safety-analysis-and-stack-confinement.md)](thread-safety-and-concurrency/01-thread-safety-analysis-and-stack-confinement.md)** | **底層安全機制與防禦架構**<br/>• SXSSF 與 FastExcel 非執行緒安全深度原理解析<br/>• 無狀態單例與棧隔離 (Stack Confinement) 保證<br/>• `ThreadLocal` 任務上下文生命週期與防污染清除<br/>• `ConcurrentHashMap` 反射中繼資料快取執行緒安全 | 系統架構師、核心中台工程師、高並發後端專家 | `PoiSxssfWriterAdapter`<br/>`FastExcelWriterAdapter`<br/>`ExcelTaskContextHolder`<br/>`ExcelBeanAssembler` |
+| 👉 **[Part 2：生產者-消費者管線與多活頁簿 ZIP 分片 (02-producer-consumer-and-multithread-zip-partition.md)](thread-safety-and-concurrency/02-producer-consumer-and-multithread-zip-partition.md)** | **巨量資料並行加速實作指引**<br/>• 模式 A：平行查 DB + 單緒循序串流寫入 (生產者-消費者)<br/>• 模式 B：多檔案平行產製 + ZIP 串流打包 (分片平行)<br/>• 組合拳模式 A + B：突破 Excel 104 萬列天花板的極致架構<br/>• 實戰程式碼示範、Poison Pill 終止與例外處置 | 大數據匯出開發者、批次排程工程師、效能調優人員 | `WriteStreamExcelCommand`<br/>`BlockingQueue`<br/>`ZipOutputStream`<br/>`SXSSFWorkbook` |
+| 👉 **[選型指引：ExcelWriterPort 與 ExcelPartitionWriterPort 設計對比 (excel-writer-vs-partition-writer-comparison.md)](excel-writer-vs-partition-writer-comparison.md)** | **輸出埠特性比較與選型指引**<br/>• 單檔序列化 vs 高並發並行調度<br/>• 架構選型決策樹 (Decision Tree)<br/>• 典型場景使用建議與代碼模式對照 | 架構師、資深開發者、業務開發工程師 | `ExcelWriterPort`<br/>`ExcelPartitionWriterPort`<br/>`ParallelPartitionExcelWriterAdapter` |
 
 ---
 

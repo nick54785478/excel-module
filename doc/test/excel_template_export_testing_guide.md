@@ -1,12 +1,12 @@
-﻿# Excel 宣告式範本匯出 API 測試手冊 (含 7 大端點完整 RequestData 與實測指引)
+# Excel 宣告式範本匯出 API 測試手冊 (含 7 大端點完整 RequestData 與實測指引)
 
-> 📌 **文件位置**：[`doc/test/excel_template_export_testing_guide.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/test/excel_template_export_testing_guide.md)  
+> 📌 **文件位置**：[`doc/test/excel_template_export_testing_guide.md`](excel_template_export_testing_guide.md)  
 > 🎯 **適用對象**：測試工程師 (QA)、後端研發人員、前端開發人員、多租戶架構師與報表維運人員  
 > 📖 **相關參考文件**：
-> * JXLS 範本定義總模組：👉 [`doc/design/jxls-template-export.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export.md)
-> * 欄位動態映射引擎核心設計：👉 [`doc/design/jxls-template-export/04-dynamic-field-mapping-engine.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export/04-dynamic-field-mapping-engine.md)
-> * 實體 Excel 測試範本庫：👉 [`doc/template/README.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/README.md)
-> * OpenAPI 3.0 標準規範檔：👉 [`doc/test/openapi_specification.yaml`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/test/openapi_specification.yaml)
+> * JXLS 範本定義總模組：👉 [`doc/design/jxls-template-export.md`](../design/jxls-template-export.md)
+> * 欄位動態映射引擎核心設計：👉 [`doc/design/jxls-template-export/04-dynamic-field-mapping-engine.md`](../design/jxls-template-export/04-dynamic-field-mapping-engine.md)
+> * 實體 Excel 測試範本庫：👉 [`doc/template/README.md`](../template/README.md)
+> * OpenAPI 3.0 標準規範檔：👉 [`doc/test/openapi_specification.yaml`](openapi_specification.yaml)
 
 ---
 
@@ -30,7 +30,7 @@
 
 ## 一、 7 大核心 API 端點架構總覽
 
-本模組座落於 Clean Architecture 表現層控制器 [`ExcelTemplateExportController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/template/ExcelTemplateExportController.java)，在 Swagger UI 中隸屬於 **`Excel 宣告式範本匯出 API`** 分組。
+本模組座落於 Clean Architecture 表現層控制器 [`ExcelTemplateExportController`](../../src/main/java/com/example/demo/presentation/controller/template/ExcelTemplateExportController.java)，在 Swagger UI 中隸屬於 **`Excel 宣告式範本匯出 API`** 分組。
 
 ```mermaid
 flowchart TD

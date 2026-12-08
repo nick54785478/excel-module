@@ -11,16 +11,16 @@
 
 相反地，本模組採用**策略 B 宣告式註解驅動機制 (Strategy B: Explicit Business Annotation-Driven)**：
 1. **業務服務節點顯式標註 (Strategy B)**：
-   * 在業務應用服務層（如 [`BomCommandService`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/service/bom/BomCommandService.java) 與 [`BomQueryService`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/service/bom/BomQueryService.java)）的匯出與大數據串流方法上方顯式標註 [`@TrackExcelTask`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/annotation/task/TrackExcelTask.java)。
-   * 底層技術適配器（[`FastExcelWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java) 與 [`PoiSxssfWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java)）維持極簡純粹與零開銷，不預設標註追蹤，保證未標註的普通匯出（如物料主檔小量查詢）不產生多餘長任務或暫存檔。
+   * 在業務應用服務層（如 [`BomCommandService`](../../src/main/java/com/example/demo/application/service/bom/BomCommandService.java) 與 [`BomQueryService`](../../src/main/java/com/example/demo/application/service/bom/BomQueryService.java)）的匯出與大數據串流方法上方顯式標註 [`@TrackExcelTask`](../../src/main/java/com/example/demo/application/annotation/task/TrackExcelTask.java)。
+   * 底層技術適配器（[`FastExcelWriterAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java) 與 [`PoiSxssfWriterAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java)）維持極簡純粹與零開銷，不預設標註追蹤，保證未標註的普通匯出（如物料主檔小量查詢）不產生多餘長任務或暫存檔。
 2. **切面無感接管生命週期與檔案落盤**：
-   * AOP 切面 [`ExcelTaskTrackingAspect`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/aspect/ExcelTaskTrackingAspect.java) 自動攔截業務執行點，動態解析 SpEL 檔名與預估筆數，於資料庫表 `t_excel_task` 建立唯一 `taskId`（UUID）。
-   * 將任務資訊綁定至當前執行緒上下文 [`ExcelTaskContextHolder`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/context/ExcelTaskContextHolder.java)。
+   * AOP 切面 [`ExcelTaskTrackingAspect`](../../src/main/java/com/example/demo/infrastructure/aspect/ExcelTaskTrackingAspect.java) 自動攔截業務執行點，動態解析 SpEL 檔名與預估筆數，於資料庫表 `t_excel_task` 建立唯一 `taskId`（UUID）。
+   * 將任務資訊綁定至當前執行緒上下文 [`ExcelTaskContextHolder`](../../src/main/java/com/example/demo/application/shared/context/ExcelTaskContextHolder.java)。
    * 同步串流匯出時，透過 `ExcelTaskStoragePort.wrapOutputStream` 自動以 `TeeOutputStream` 攔截二進位資料：一邊持續輸出至 HTTP Response，另一邊同時寫入本機目錄 (`temp/excel-tasks/{taskId}.xlsx`)。
 3. **串流自動分批回報進度**：
    * 底層串流引擎每逢寫入滿 `flushInterval` 筆數時（如每 10 筆或每 1000 筆），探測到 `ExcelTaskContextHolder.isActive()` 為 true，即自動向上下文累加已處理列數並更新資料庫。
 4. **前端雙路徑輪詢與二次下載閉環**：
-   * 前端使用 [`ExcelTaskController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/task/ExcelTaskController.java) 提供的 `GET /api/v1/excel/tasks/{taskId}/progress`（或 `GET /api/v1/excel/tasks/{taskId}`）查詢百分比。
+   * 前端使用 [`ExcelTaskController`](../../src/main/java/com/example/demo/presentation/controller/task/ExcelTaskController.java) 提供的 `GET /api/v1/excel/tasks/{taskId}/progress`（或 `GET /api/v1/excel/tasks/{taskId}`）查詢百分比。
    * 任務完成後由 `GET /api/v1/excel/tasks/{taskId}/download` 隨時從本機暫存目錄下載產物檔案。
 
 ```mermaid
@@ -245,7 +245,7 @@ public class OrderReportApplicationService {
 
 ## 三、任務狀態與進度輪詢 API
 
-當任務建立後，前端或調用端可透過任務 ID (`taskId`) 調用 [`ExcelTaskController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/task/ExcelTaskController.java) 進行即時狀態輪詢。
+當任務建立後，前端或調用端可透過任務 ID (`taskId`) 調用 [`ExcelTaskController`](../../src/main/java/com/example/demo/presentation/controller/task/ExcelTaskController.java) 進行即時狀態輪詢。
 
 ### 1. HTTP 請求資訊
 * **HTTP 方法**：`GET`
@@ -366,7 +366,7 @@ Content-Length: 45620
 
 ## 五、資料庫持久化驗證 (Database Verification)
 
-所有由 `@TrackExcelTask` 接管的任務，均持久化於關聯式資料庫資料表 [`t_excel_task`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/persistence/task/entity/ExcelTaskJpaEntity.java)。
+所有由 `@TrackExcelTask` 接管的任務，均持久化於關聯式資料庫資料表 [`t_excel_task`](../../src/main/java/com/example/demo/infrastructure/persistence/task/entity/ExcelTaskJpaEntity.java)。
 
 ### 5.1 資料表欄位結構 (Table Schema)
 | 欄位名稱 | 型別 | 說明 |
@@ -420,11 +420,11 @@ SELECT * FROM t_excel_task WHERE task_id = '7e3b6a21-9d8f-4d2c-84cb-3bf87693e502
 
 | 測試類別名稱 | 涵蓋層級 | 驗證場景與 BDD 特性 (Feature & Scenario) |
 | :--- | :--- | :--- |
-| [`ExcelTaskTrackingAspectTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/aspect/ExcelTaskTrackingAspectTest.java) | Infrastructure (AOP) | 1. 驗證標註 `@TrackExcelTask` 方法成功自動建檔、狀態維護並標記 `COMPLETED`<br>2. 驗證方法拋出例外時自動標記 `FAILED` 且釋放上下文<br>3. 驗證 `async = true` 時立即返回受理初值並於背景完成<br>4. 驗證上下文已有作用中任務時自動沿用（防重複建檔 Task Context Joining）<br>5. 驗證業務服務調用 `FastExcelWriterAdapter.writeStream` 串流寫入自動回報進度與落盤<br>6. 驗證業務服務調用 `PoiSxssfWriterAdapter.writeStream` 串流沖刷自動回報進度與落盤<br>7. 驗證策略 B 下未標註 `@TrackExcelTask` 時直接調用 Adapter 不會建立任務（零開銷保證）<br>8. 驗證長任務開關 `excel.task.enabled=false` 時切面直接放行 (Bypass) 不建檔不落盤 |
-| [`LocalDirectoryExcelTaskStorageAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/task/LocalDirectoryExcelTaskStorageAdapterTest.java) | Infrastructure (Adapter) | 驗證檔案寫入落盤、`TeeOutputStream` 雙向分流、檔案讀取、刪除與查無檔案空值防護 |
-| [`ExcelTaskControllerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/presentation/controller/task/ExcelTaskControllerTest.java) | Presentation (REST) | 1. 驗證雙路徑 `GET /{taskId}/progress` 與 `GET /{taskId}` 成功回傳 HTTP 200 OK 與進度結構<br>2. 驗證查詢不存在任務時由全域例外處理器轉譯為 HTTP 404 Not Found<br>3. 驗證 `GET /{taskId}/download` 成功下載已完成任務之 Excel 二進位檔案<br>4. 驗證檔案未就緒時安全回傳 HTTP 404 |
-| [`ExcelTaskRepositoryAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/task/ExcelTaskRepositoryAdapterTest.java) | Infrastructure (Adapter) | 驗證 JPA ORM 實體映射、進度更新、狀態變更持久化與百分比浮點數精準計算 |
-| [`ExcelTaskContextHolderTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/application/shared/context/ExcelTaskContextHolderTest.java) | Application (Context) | 驗證 ThreadLocal 執行緒隔離性、上下文綁定與安全釋放 (unbind) |
+| [`ExcelTaskTrackingAspectTest`](../../src/test/java/com/example/demo/infrastructure/aspect/ExcelTaskTrackingAspectTest.java) | Infrastructure (AOP) | 1. 驗證標註 `@TrackExcelTask` 方法成功自動建檔、狀態維護並標記 `COMPLETED`<br>2. 驗證方法拋出例外時自動標記 `FAILED` 且釋放上下文<br>3. 驗證 `async = true` 時立即返回受理初值並於背景完成<br>4. 驗證上下文已有作用中任務時自動沿用（防重複建檔 Task Context Joining）<br>5. 驗證業務服務調用 `FastExcelWriterAdapter.writeStream` 串流寫入自動回報進度與落盤<br>6. 驗證業務服務調用 `PoiSxssfWriterAdapter.writeStream` 串流沖刷自動回報進度與落盤<br>7. 驗證策略 B 下未標註 `@TrackExcelTask` 時直接調用 Adapter 不會建立任務（零開銷保證）<br>8. 驗證長任務開關 `excel.task.enabled=false` 時切面直接放行 (Bypass) 不建檔不落盤 |
+| [`LocalDirectoryExcelTaskStorageAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/task/LocalDirectoryExcelTaskStorageAdapterTest.java) | Infrastructure (Adapter) | 驗證檔案寫入落盤、`TeeOutputStream` 雙向分流、檔案讀取、刪除與查無檔案空值防護 |
+| [`ExcelTaskControllerTest`](../../src/test/java/com/example/demo/presentation/controller/task/ExcelTaskControllerTest.java) | Presentation (REST) | 1. 驗證雙路徑 `GET /{taskId}/progress` 與 `GET /{taskId}` 成功回傳 HTTP 200 OK 與進度結構<br>2. 驗證查詢不存在任務時由全域例外處理器轉譯為 HTTP 404 Not Found<br>3. 驗證 `GET /{taskId}/download` 成功下載已完成任務之 Excel 二進位檔案<br>4. 驗證檔案未就緒時安全回傳 HTTP 404 |
+| [`ExcelTaskRepositoryAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/task/ExcelTaskRepositoryAdapterTest.java) | Infrastructure (Adapter) | 驗證 JPA ORM 實體映射、進度更新、狀態變更持久化與百分比浮點數精準計算 |
+| [`ExcelTaskContextHolderTest`](../../src/test/java/com/example/demo/application/shared/context/ExcelTaskContextHolderTest.java) | Application (Context) | 驗證 ThreadLocal 執行緒隔離性、上下文綁定與安全釋放 (unbind) |
 
 ---
 
@@ -437,7 +437,7 @@ SELECT * FROM t_excel_task WHERE task_id = '7e3b6a21-9d8f-4d2c-84cb-3bf87693e502
   2. 若欲長時間觀察 `PROCESSING` 狀態，可匯出系統全部物料主檔（不帶 `parentMaterialCode`，展開 2000 筆物料），或在自訂 Service 方法中模擬短暫的資料庫查詢耗時。
 
 ### Q2：底層切換為 Apache POI (`excel.engine=APACHE_POI`) 時，任務追蹤功能是否一樣有效？
-* **答案**：**完全有效**！在策略 B 架構下，`@TrackExcelTask` 宣告於上層業務服務節點（如 `BomCommandService`, `BomQueryService`），切面統一管理任務與檔案落盤。底層不論切換為 [`PoiSxssfWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java) 還是 `FastExcelWriterAdapter`，在執行磁碟快取沖刷時都會自動向 `ExcelTaskContextHolder` 累加進度，無縫透明相容。
+* **答案**：**完全有效**！在策略 B 架構下，`@TrackExcelTask` 宣告於上層業務服務節點（如 `BomCommandService`, `BomQueryService`），切面統一管理任務與檔案落盤。底層不論切換為 [`PoiSxssfWriterAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java) 還是 `FastExcelWriterAdapter`，在執行磁碟快取沖刷時都會自動向 `ExcelTaskContextHolder` 累加進度，無縫透明相容。
 
 ### Q3：如果在已有外層任務的環境下呼叫了 `writeStream`，會不會產生兩個衝突的任務 ID？
 * **答案**：**不會**！切面具備智慧「Context Joining」穿透防護：

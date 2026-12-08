@@ -1,7 +1,7 @@
 # Part 2：生產者-消費者管線與多活頁簿 ZIP 分片 (Producer-Consumer & ZIP Partition)
 
-> 📌 本文件座落於 [`doc/design/thread-safety-and-concurrency/02-producer-consumer-and-multithread-zip-partition.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency/02-producer-consumer-and-multithread-zip-partition.md)，提供百萬級至千萬級巨量資料匯出的加速實作指引，詳述「模式 A (微觀生產者-消費者管線)」與「模式 B (宏觀多活頁簿 ZIP 分片)」之設計與代碼模式。  
-> 上層總覽請參閱：👉 [高並發與執行緒安全設計架構總覽 (thread-safety-and-concurrency.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency.md)。
+> 📌 本文件座落於 [`doc/design/thread-safety-and-concurrency/02-producer-consumer-and-multithread-zip-partition.md`](02-producer-consumer-and-multithread-zip-partition.md)，提供百萬級至千萬級巨量資料匯出的加速實作指引，詳述「模式 A (微觀生產者-消費者管線)」與「模式 B (宏觀多活頁簿 ZIP 分片)」之設計與代碼模式。  
+> 上層總覽請參閱：👉 [高並發與執行緒安全設計架構總覽 (thread-safety-and-concurrency.md)](../thread-safety-and-concurrency.md)。
 
 ---
 

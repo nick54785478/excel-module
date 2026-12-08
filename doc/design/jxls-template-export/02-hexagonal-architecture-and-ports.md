@@ -1,11 +1,11 @@
 # 維度七 Part 2：六角形架構合約、範本註冊中心與 REST 表現層整合 (Hexagonal Ports, Template Registry & REST Presentation Guide)
 
-> 📌 本文件座落於 [`doc/design/jxls-template-export/02-hexagonal-architecture-and-ports.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export/02-hexagonal-architecture-and-ports.md)，屬於「維度七：JXLS 宣告式範本定義模組」之【Part 2：六角形架構合約、範本註冊中心與 REST 表現層整合】。  
+> 📌 本文件座落於 [`doc/design/jxls-template-export/02-hexagonal-architecture-and-ports.md`](02-hexagonal-architecture-and-ports.md)，屬於「維度七：JXLS 宣告式範本定義模組」之【Part 2：六角形架構合約、範本註冊中心與 REST 表現層整合】。  
 > 詳述如何嚴格遵循 **Clean Architecture 六角形架構 (Ports & Adapters)**、**領域驅動設計 (DDD)** 與 **`AGENTS.md` 命名規則**，將 JXLS 範本渲染能力純粹封裝為應用層合約與基礎設施適配器，並提供企業級 REST API 與安全防禦閉環。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度七：JXLS 宣告式範本定義與安全填充架構總覽 (jxls-template-export.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export.md)  
-> • 範本語法與沙箱：👉 [維度七 Part 1：JXLS 範本指令語法、動態公式與 JEXL 安全沙箱規範 (01-jxls-template-syntax-and-engine.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export/01-jxls-template-syntax-and-engine.md)
+> • 模組入口主文件：👉 [維度七：JXLS 宣告式範本定義與安全填充架構總覽 (jxls-template-export.md)](../jxls-template-export.md)  
+> • 範本語法與沙箱：👉 [維度七 Part 1：JXLS 範本指令語法、動態公式與 JEXL 安全沙箱規範 (01-jxls-template-syntax-and-engine.md)](01-jxls-template-syntax-and-engine.md)
 
 ---
 

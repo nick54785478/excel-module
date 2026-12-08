@@ -1,11 +1,11 @@
 # 維度五 Part 2：企業級報表裝飾策略工廠模式架構設計指南 (Customizable Report Decorator Strategy & Factory Architecture Design)
 
-> 📌 本文件座落於 [`doc/design/template-styles-and-security/02-customizable-report-decorator.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security/02-customizable-report-decorator.md)，屬於「維度五：企業級報表樣式、公式與安全防護」之【Part 2：企業級報表裝飾策略工廠模式指南】。  
+> 📌 本文件座落於 [`doc/design/template-styles-and-security/02-customizable-report-decorator.md`](02-customizable-report-decorator.md)，屬於「維度五：企業級報表樣式、公式與安全防護」之【Part 2：企業級報表裝飾策略工廠模式指南】。  
 > 詳述 `excel-module` 如何將特定領域之報表排版邏輯「退階泛化」為應用層通用策略契約，結合 **Clean Architecture 六角形架構**、**策略模式 (Strategy Pattern)** 與 **工廠模式 (Factory Pattern)**，透過標準鍵值（`reportKey` / `templateKey` / `styleKey`）動態路由與執行報表裝飾（合計列、跨欄合併、動態 SUM 公式、樣式配色與安全防護）。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度五：企業級報表樣式、動態公式與安全防護架構總覽 (template-styles-and-security.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security.md)  
-> • 底層引擎規範：👉 [維度五 Part 1：Excel 企業級報表樣式、動態公式與安全防護底層引擎規範 (01-engine-styles-and-protection.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security/01-engine-styles-and-protection.md)
+> • 模組入口主文件：👉 [維度五：企業級報表樣式、動態公式與安全防護架構總覽 (template-styles-and-security.md)](../template-styles-and-security.md)  
+> • 底層引擎規範：👉 [維度五 Part 1：Excel 企業級報表樣式、動態公式與安全防護底層引擎規範 (01-engine-styles-and-protection.md)](01-engine-styles-and-protection.md)
 
 ---
 
@@ -22,7 +22,7 @@ flowchart LR
 
 ### 1.2 為什麼需要從「專屬 Port」進階為「策略工廠模式」？
 
-在階段二中，我們成功將採購報表的微觀排版算術自 Application Service 抽離至 [`ProcurementReportDecoratorPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/ProcurementReportDecoratorPort.java)。然而，當系統邁向多業務線、多報表時，專屬 Port 會遭遇以下架構瓶頸：
+在階段二中，我們成功將採購報表的微觀排版算術自 Application Service 抽離至 `ProcurementReportDecoratorPort`（現已重構演進為階段三之策略工廠模式）。然而，當系統邁向多業務線、多報表時，專屬 Port 會遭遇以下架構瓶頸：
 
 1. **輸出埠數量爆炸（Port Explosion）**：
    * 若未來新增「庫存盤點表」、「BOM 成本展開表」、「業務提成結算表」，應用層必須為每種報表各自定義專用 Port：
@@ -40,18 +40,18 @@ flowchart LR
 ## 2. 總體架構設計原則 (Architectural Principles)
 
 1. **策略介面退階泛化 (Generalize Strategy Interface & SPI Positioning)**：
-   * 將特定於物料採購的裝飾方法「退階」為應用層通用策略契約 [`ExcelReportDecoratorStrategy`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/strategy/ExcelReportDecoratorStrategy.java)。
+   * 將特定於物料採購的裝飾方法「退階」為應用層通用策略契約 [`ExcelReportDecoratorStrategy`](../../../src/main/java/com/example/demo/application/shared/strategy/ExcelReportDecoratorStrategy.java)。
    * **架構定位評估與目錄歸屬 (Option A)**：依據 Clean Architecture 與 AGENTS.md Rule 3-8 規範，`application/port/out/` 嚴格僅放置以 `Port` 結尾之 Outbound Port 介面；而 `ExcelReportDecoratorStrategy` 係由工廠輸出埠所生產與調度之策略契約（Strategy SPI / Policy），因此獨立座落於 `application/shared/strategy/`，確保 `port/out/` 維持純正單純的 Gateway Port 邊界。
    * 每個策略具備唯一的識別鍵 `getDecoratorKey()`（如 `"PROCUREMENT_ANALYSIS"`、`"INVENTORY_REPORT"`、`"PROCUREMENT:ENTERPRISE_GREEN"`）。
 2. **工廠輸出埠動態查找 (Factory Port & Key-based Routing)**：
-   * 在 Application Layer 定義 [`ExcelReportDecoratorFactoryPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/report/ExcelReportDecoratorFactoryPort.java)。
+   * 在 Application Layer 定義 [`ExcelReportDecoratorFactoryPort`](../../../src/main/java/com/example/demo/application/port/out/report/ExcelReportDecoratorFactoryPort.java)。
    * Application Service 只需依賴此工廠輸出埠，傳入 Key 即時取得對應策略，完全不知道底層有哪些具體排版類別。
 3. **不可變通用裝飾上下文 (Pure Immutable Context)**：
-   * 透過 Java 21 Record 定義 [`ReportDecorationContext`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/context/ReportDecorationContext.java)，安全傳遞標題、密碼、機密等級、原始資料清單與擴充參數。
+   * 透過 Java 21 Record 定義 [`ReportDecorationContext`](../../../src/main/java/com/example/demo/application/shared/context/ReportDecorationContext.java)，安全傳遞標題、密碼、機密等級、原始資料清單與擴充參數。
 4. **自動化策略收錄 (Zero-Config Auto-Registration)**：
-   * 在 Infrastructure Layer 的適配器 [`SpringReportDecoratorFactoryAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/report/SpringReportDecoratorFactoryAdapter.java) 中，利用 Spring 的 `List<ExcelReportDecoratorStrategy>` 自動注入特性，在容器啟動時自動掃描收錄所有策略 Bean，無需手動註冊。
+   * 在 Infrastructure Layer 的適配器 [`SpringReportDecoratorFactoryAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/report/SpringReportDecoratorFactoryAdapter.java) 中，利用 Spring 的 `List<ExcelReportDecoratorStrategy>` 自動注入特性，在容器啟動時自動掃描收錄所有策略 Bean，無需手動註冊。
 5. **與現有 `ExcelTemplateRegistry` 形成完整閉環**：
-   * [`ExcelTemplateRegistry`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/template/ExcelTemplateRegistry.java) 負責「依據 Key 路由 **資料模型 (Data Model)**」；
+   * [`ExcelTemplateRegistry`](../../../src/main/java/com/example/demo/infrastructure/template/ExcelTemplateRegistry.java) 負責「依據 Key 路由 **資料模型 (Data Model)**」；
    * `ExcelReportDecoratorFactoryPort` 負責「依據 Key 路由 **版面裝飾策略 (Decorator Strategy)**」；
    * 兩者合一，達成百分之百無侵入之通用報表引擎。
 
@@ -159,7 +159,7 @@ sequenceDiagram
 ## 4. 詳細契約介面與模型設計 (Specifications & Contracts)
 
 ### 4.1 裝飾策略介面：`ExcelReportDecoratorStrategy`
-座落於 [`application/shared/strategy/`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/strategy/ExcelReportDecoratorStrategy.java)，符合純 Java 原則與 Clean Architecture 策略分層規範（Outbound Port 目錄嚴守 Rule 3-8 全數以 `Port` 結尾，策略合約統一置於 `shared/strategy/`）。
+座落於 [`application/shared/strategy/`](../../../src/main/java/com/example/demo/application/shared/strategy/ExcelReportDecoratorStrategy.java)，符合純 Java 原則與 Clean Architecture 策略分層規範（Outbound Port 目錄嚴守 Rule 3-8 全數以 `Port` 結尾，策略合約統一置於 `shared/strategy/`）。
 
 ```java
 package com.example.demo.application.shared.strategy;
@@ -653,13 +653,13 @@ public class ExcelReportApplicationService implements ExportFinancialReportUseCa
 
 ## 7. 重構實施步驟清單 (Action Checklist)
 
-* [x] **Step 1**：在 `application/shared/strategy/` 建立策略契約介面 [`ExcelReportDecoratorStrategy.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/strategy/ExcelReportDecoratorStrategy.java)（嚴守 Rule 3-8，避免非 Port 介面污染 `port/out/`）。
-* [x] **Step 2**：在 `application/port/out/` 建立工廠輸出埠 [`ExcelReportDecoratorFactoryPort.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/report/ExcelReportDecoratorFactoryPort.java)。
-* [x] **Step 3**：在 `application/shared/context/` 建立通用上下文 [`ReportDecorationContext.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/context/ReportDecorationContext.java)。
-* [x] **Step 4**：在 `infrastructure/adapter/report/` 實作工廠適配器 [`SpringReportDecoratorFactoryAdapter.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/report/SpringReportDecoratorFactoryAdapter.java)，並將具體裝飾策略與保底策略抽離至 `infrastructure/report/`（[`DefaultNoOpDecoratorStrategy.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/report/DefaultNoOpDecoratorStrategy.java)）。
-* [x] **Step 5**：將既有採購裝飾器重構為具體策略並抽離出 adapter package：[`ProcurementReportDecoratorStrategy.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/report/ProcurementReportDecoratorStrategy.java)。
-* [x] **Step 6**：依據現有 `Bom` 與 `Material` 領域聚合根，建立自訂策略並置於 `infrastructure/report/`：[`BomCostAnalysisReportDecoratorStrategy.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/report/BomCostAnalysisReportDecoratorStrategy.java)（Key: `ExcelReportStrategyKeys.BOM_COST_ANALYSIS`）。
-* [x] **Step 7**：在表現層與應用層擴充 [`ExcelReportController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/report/ExcelReportController.java) 與 [`ExcelReportApplicationService`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/service/report/ExcelReportApplicationService.java)，開放 `GET` 與 `POST` 匯出端點。
+* [x] **Step 1**：在 `application/shared/strategy/` 建立策略契約介面 [`ExcelReportDecoratorStrategy.java`](../../../src/main/java/com/example/demo/application/shared/strategy/ExcelReportDecoratorStrategy.java)（嚴守 Rule 3-8，避免非 Port 介面污染 `port/out/`）。
+* [x] **Step 2**：在 `application/port/out/` 建立工廠輸出埠 [`ExcelReportDecoratorFactoryPort.java`](../../../src/main/java/com/example/demo/application/port/out/report/ExcelReportDecoratorFactoryPort.java)。
+* [x] **Step 3**：在 `application/shared/context/` 建立通用上下文 [`ReportDecorationContext.java`](../../../src/main/java/com/example/demo/application/shared/context/ReportDecorationContext.java)。
+* [x] **Step 4**：在 `infrastructure/adapter/report/` 實作工廠適配器 [`SpringReportDecoratorFactoryAdapter.java`](../../../src/main/java/com/example/demo/infrastructure/adapter/report/SpringReportDecoratorFactoryAdapter.java)，並將具體裝飾策略與保底策略抽離至 `infrastructure/report/`（[`DefaultNoOpDecoratorStrategy.java`](../../../src/main/java/com/example/demo/infrastructure/report/DefaultNoOpDecoratorStrategy.java)）。
+* [x] **Step 5**：將既有採購裝飾器重構為具體策略並抽離出 adapter package：[`ProcurementReportDecoratorStrategy.java`](../../../src/main/java/com/example/demo/infrastructure/report/ProcurementReportDecoratorStrategy.java)。
+* [x] **Step 6**：依據現有 `Bom` 與 `Material` 領域聚合根，建立自訂策略並置於 `infrastructure/report/`：[`BomCostAnalysisReportDecoratorStrategy.java`](../../../src/main/java/com/example/demo/infrastructure/report/BomCostAnalysisReportDecoratorStrategy.java)（Key: `ExcelReportStrategyKeys.BOM_COST_ANALYSIS`）。
+* [x] **Step 7**：在表現層與應用層擴充 [`ExcelReportController`](../../../src/main/java/com/example/demo/presentation/controller/report/ExcelReportController.java) 與 [`ExcelReportApplicationService`](../../../src/main/java/com/example/demo/application/service/report/ExcelReportApplicationService.java)，開放 `GET` 與 `POST` 匯出端點。
 * [x] **Step 8**：執行全套 Maven 測試，確保 203 測試 100% 通過 (`BUILD SUCCESS`)。
 
 ---

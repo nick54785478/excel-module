@@ -1,7 +1,7 @@
 # 維度三：大數據分塊串流消費架構總覽 (Dimension 3: Streaming Processing Hub)
 
-> 📌 本文件座落於 [`doc/design/streaming-processing.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing.md)，作為 `excel-module` 企業級擴充藍圖 **「維度三：大數據分塊串流消費」** 的核心入口與子模組總覽導讀。  
-> 總體架構請參閱：👉 [Excel 模組架構設計與演進藍圖 (architecture-design.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/architecture-design.md)。
+> 📌 本文件座落於 [`doc/design/streaming-processing.md`](streaming-processing.md)，作為 `excel-module` 企業級擴充藍圖 **「維度三：大數據分塊串流消費」** 的核心入口與子模組總覽導讀。  
+> 總體架構請參閱：👉 [Excel 模組架構設計與演進藍圖 (architecture-design.md)](architecture-design.md)。
 
 ---
 
@@ -52,12 +52,12 @@ flowchart TD
 
 ## 2. 專題子文件導讀與跳轉索引 (Specialized Documentation Navigation)
 
-本子模組之詳細技術規格已依職責切分收納於專屬目錄 [`doc/design/streaming-processing/`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing/) 中：
+本子模組之詳細技術規格已依職責切分收納於專屬目錄 [`doc/design/streaming-processing/`](streaming-processing/) 中：
 
 | 專題技術文件 | 核心關注點 | 適合閱讀對象 | 涵蓋核心元件 |
 | :--- | :--- | :--- | :--- |
-| 👉 **[Part 1：大數據串流寫出與常數記憶體沖刷 (01-streaming-write-and-memory-flush.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing/01-streaming-write-and-memory-flush.md)** | **串流寫出與 Flush 機制**<br/>• $O(1)$ 常數記憶體設計原理<br/>• FastExcel / POI SXSSF 沖刷直沖<br/>• 批次閥值 `batchFlushSize` 調優 | 效能調優架構師、報表匯出工程師、高併發後端 | `WriteStreamExcelCommand`<br/>`WriteStreamSheetCommand`<br/>`FastExcelWriterAdapter`<br/>`PoiSxssfWriterAdapter` |
-| 👉 **[Part 2：StAX/SAX 惰性拉取式串流讀取與分塊消費 (02-streaming-read-and-chunk-consumer.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing/02-streaming-read-and-chunk-consumer.md)** | **串流讀取與回呼中斷**<br/>• StAX / SAX 惰性拉取式解析<br/>• 逐列、分塊與監聽器三種模式<br/>• `stop()` 提前終止機制與防 OOM | 大數據匯入開發者、批次 ETL 工程師、API 整合者 | `ExcelReaderPort`<br/>`ExcelRowConsumer`<br/>`ExcelChunkConsumer`<br/>`ExcelStreamListener`<br/>`ExcelRowContext` |
+| 👉 **[Part 1：大數據串流寫出與常數記憶體沖刷 (01-streaming-write-and-memory-flush.md)](streaming-processing/01-streaming-write-and-memory-flush.md)** | **串流寫出與 Flush 機制**<br/>• $O(1)$ 常數記憶體設計原理<br/>• FastExcel / POI SXSSF 沖刷直沖<br/>• 批次閥值 `batchFlushSize` 調優 | 效能調優架構師、報表匯出工程師、高併發後端 | `WriteStreamExcelCommand`<br/>`WriteStreamSheetCommand`<br/>`FastExcelWriterAdapter`<br/>`PoiSxssfWriterAdapter` |
+| 👉 **[Part 2：StAX/SAX 惰性拉取式串流讀取與分塊消費 (02-streaming-read-and-chunk-consumer.md)](streaming-processing/02-streaming-read-and-chunk-consumer.md)** | **串流讀取與回呼中斷**<br/>• StAX / SAX 惰性拉取式解析<br/>• 逐列、分塊與監聽器三種模式<br/>• `stop()` 提前終止機制與防 OOM | 大數據匯入開發者、批次 ETL 工程師、API 整合者 | `ExcelReaderPort`<br/>`ExcelRowConsumer`<br/>`ExcelChunkConsumer`<br/>`ExcelStreamListener`<br/>`ExcelRowContext` |
 
 ---
 
@@ -65,13 +65,13 @@ flowchart TD
 
 | 分層 (Layer) | 元件名稱 / 介面 | 角色與職責 | AGENTS.md 命名規範 |
 | :--- | :--- | :--- | :--- |
-| **Application (Port Out)**| [`ExcelWriterPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/core/ExcelWriterPort.java) | 串流寫出技術抽象通訊埠，定義 `writeStream` 契約 | `*Port` (Rule 3-8) |
-| **Application (Port Out)**| [`ExcelReaderPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/core/ExcelReaderPort.java) | 串流讀取技術抽象通訊埠，定義 `readStream`, `readChunked` | `*Port` (Rule 3-8) |
-| **Application (Command)** | [`WriteStreamExcelCommand`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/command/WriteStreamExcelCommand.java)<br>[`WriteStreamSheetCommand`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/command/WriteStreamSheetCommand.java) | 串流寫出工作簿與工作表純不可變指令載體 | Java 21 Record |
-| **Application (SPI)**     | [`ExcelRowConsumer`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/stream/ExcelRowConsumer.java)<br>[`ExcelChunkConsumer`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/stream/ExcelChunkConsumer.java)<br>[`ExcelStreamListener`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/stream/ExcelStreamListener.java) | 逐列、分塊與全生命週期監聽純 Java 函式介面 | Functional SPI |
-| **Application (Context)** | [`ExcelRowContext`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/stream/ExcelRowContext.java) | 傳遞工作表名、物理列號並提供 `stop()` 終止控制器 | Context |
-| **Infrastructure (Adapter)** | [`FastExcelWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java)<br>[`FastExcelReaderAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelReaderAdapter.java) | FastExcel 0.20.2 串流寫入 (flush) 與 StAX 讀取適配器 | `*Adapter` (Rule 3-9) |
-| **Infrastructure (Adapter)** | [`PoiSxssfWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java)<br>[`PoiSaxReaderAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/PoiSaxReaderAdapter.java) | POI 5.5.1 SXSSF 硬碟暫存沖刷與 SAX 事件讀取適配器 | `*Adapter` (Rule 3-9) |
+| **Application (Port Out)**| [`ExcelWriterPort`](../../src/main/java/com/example/demo/application/port/out/core/ExcelWriterPort.java) | 串流寫出技術抽象通訊埠，定義 `writeStream` 契約 | `*Port` (Rule 3-8) |
+| **Application (Port Out)**| [`ExcelReaderPort`](../../src/main/java/com/example/demo/application/port/out/core/ExcelReaderPort.java) | 串流讀取技術抽象通訊埠，定義 `readStream`, `readChunked` | `*Port` (Rule 3-8) |
+| **Application (Command)** | [`WriteStreamExcelCommand`](../../src/main/java/com/example/demo/application/shared/command/WriteStreamExcelCommand.java)<br>[`WriteStreamSheetCommand`](../../src/main/java/com/example/demo/application/shared/command/WriteStreamSheetCommand.java) | 串流寫出工作簿與工作表純不可變指令載體 | Java 21 Record |
+| **Application (SPI)**     | [`ExcelRowConsumer`](../../src/main/java/com/example/demo/application/shared/stream/ExcelRowConsumer.java)<br>[`ExcelChunkConsumer`](../../src/main/java/com/example/demo/application/shared/stream/ExcelChunkConsumer.java)<br>[`ExcelStreamListener`](../../src/main/java/com/example/demo/application/shared/stream/ExcelStreamListener.java) | 逐列、分塊與全生命週期監聽純 Java 函式介面 | Functional SPI |
+| **Application (Context)** | [`ExcelRowContext`](../../src/main/java/com/example/demo/application/shared/stream/ExcelRowContext.java) | 傳遞工作表名、物理列號並提供 `stop()` 終止控制器 | Context |
+| **Infrastructure (Adapter)** | [`FastExcelWriterAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java)<br>[`FastExcelReaderAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelReaderAdapter.java) | FastExcel 0.20.2 串流寫入 (flush) 與 StAX 讀取適配器 | `*Adapter` (Rule 3-9) |
+| **Infrastructure (Adapter)** | [`PoiSxssfWriterAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java)<br>[`PoiSaxReaderAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/PoiSaxReaderAdapter.java) | POI 5.5.1 SXSSF 硬碟暫存沖刷與 SAX 事件讀取適配器 | `*Adapter` (Rule 3-9) |
 
 ---
 
@@ -101,10 +101,10 @@ sequenceDiagram
 
 ## 5. 測試驗證全景 (Testing & Verification Status)
 
-* [`FastExcelWriterAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapterTest.java)：驗證常數記憶體串流寫入、分批沖刷與多工作表串流。
-* [`FastExcelReaderAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/core/FastExcelReaderAdapterTest.java)：驗證逐列串流讀取、分塊消費批次組裝與 `stop()` 提前中斷。
-* [`PoiSxssfWriterAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapterTest.java)：驗證 POI SXSSF 硬碟暫存沖刷。
-* [`PoiSaxReaderAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/core/PoiSaxReaderAdapterTest.java)：驗證 POI SAX 輕量事件讀取。
+* [`FastExcelWriterAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapterTest.java)：驗證常數記憶體串流寫入、分批沖刷與多工作表串流。
+* [`FastExcelReaderAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/core/FastExcelReaderAdapterTest.java)：驗證逐列串流讀取、分塊消費批次組裝與 `stop()` 提前中斷。
+* [`PoiSxssfWriterAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapterTest.java)：驗證 POI SXSSF 硬碟暫存沖刷。
+* [`PoiSaxReaderAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/core/PoiSaxReaderAdapterTest.java)：驗證 POI SAX 輕量事件讀取。
 
 ---
 

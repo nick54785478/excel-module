@@ -1,11 +1,11 @@
 # 維度三 Part 1：大數據串流寫出與常數記憶體沖刷 (Streaming Write & Memory Flush)
 
-> 📌 本文件座落於 [`doc/design/streaming-processing/01-streaming-write-and-memory-flush.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing/01-streaming-write-and-memory-flush.md)，屬於「維度三：大數據分塊串流消費」之【Part 1：大數據串流寫出與常數記憶體沖刷】。  
+> 📌 本文件座落於 [`doc/design/streaming-processing/01-streaming-write-and-memory-flush.md`](01-streaming-write-and-memory-flush.md)，屬於「維度三：大數據分塊串流消費」之【Part 1：大數據串流寫出與常數記憶體沖刷】。  
 > 詳述 `WriteStreamExcelCommand` 契約、常數級空間複雜度 $O(1)$ 記憶體原理、FastExcel `worksheet.flush()` 與 POI SXSSF `flushRows(0)` 定期沖刷機制以及百萬級數據產出實踐。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度三：大數據分塊串流消費架構總覽 (streaming-processing.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing.md)  
-> • 串流讀取與消費者：👉 [維度三 Part 2：StAX/SAX 惰性拉取式串流讀取與分塊消費 (02-streaming-read-and-chunk-consumer.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing/02-streaming-read-and-chunk-consumer.md)
+> • 模組入口主文件：👉 [維度三：大數據分塊串流消費架構總覽 (streaming-processing.md)](../streaming-processing.md)  
+> • 串流讀取與消費者：👉 [維度三 Part 2：StAX/SAX 惰性拉取式串流讀取與分塊消費 (02-streaming-read-and-chunk-consumer.md)](02-streaming-read-and-chunk-consumer.md)
 
 ---
 
@@ -44,7 +44,7 @@ FastExcel 與 POI SXSSF 的核心架構理念是將 Excel 工作表直接對應�
 
 ## 3. 串流寫出指令模型 (Pure Java 21 Record)
 
-座落於 [`com.example.demo.application.shared.command`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/command)：
+座落於 [`com.example.demo.application.shared.command`](../../../src/main/java/com/example/demo/application/shared/command)：
 
 ### 3.1 `WriteStreamExcelCommand`
 ```java
@@ -72,6 +72,6 @@ public record WriteStreamSheetCommand(
 
 ## 4. 基礎設施寫出適配器實作
 
-* [`FastExcelWriterAdapter.writeStream`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java)：利用 FastExcel 高速 StAX 直沖。
-* [`PoiSxssfWriterAdapter.writeStream`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java)：利用 Apache POI SXSSF 硬碟暫存檔機制防爆記憶體。
+* [`FastExcelWriterAdapter.writeStream`](../../../src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java)：利用 FastExcel 高速 StAX 直沖。
+* [`PoiSxssfWriterAdapter.writeStream`](../../../src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java)：利用 Apache POI SXSSF 硬碟暫存檔機制防爆記憶體。
 

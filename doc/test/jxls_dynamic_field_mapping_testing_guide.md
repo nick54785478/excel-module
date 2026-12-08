@@ -1,12 +1,12 @@
 # JXLS 範本匯出與欄位動態映射引擎 API 測試手冊 (JXLS Dynamic Field Mapping Engine Testing Guide)
 
-> 📌 **文件位置**：[`doc/test/jxls_dynamic_field_mapping_testing_guide.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/test/jxls_dynamic_field_mapping_testing_guide.md)  
+> 📌 **文件位置**：[`doc/test/jxls_dynamic_field_mapping_testing_guide.md`](jxls_dynamic_field_mapping_testing_guide.md)  
 > 🎯 **適用對象**：測試工程師 (QA)、後端研發人員、前端開發人員、多租戶架構師與資安審計人員  
 > 📖 **相關參考文件**：
-> * 架構設計總覽：👉 [`doc/design/architecture-design.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/architecture-design.md)
-> * JXLS 範本定義總模組：👉 [`doc/design/jxls-template-export.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export.md)
-> * 欄位動態映射引擎核心設計：👉 [`doc/design/jxls-template-export/04-dynamic-field-mapping-engine.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export/04-dynamic-field-mapping-engine.md)
-> * 實體 Excel 測試範本庫：👉 [`doc/template/README.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/README.md)
+> * 架構設計總覽：👉 [`doc/design/architecture-design.md`](../design/architecture-design.md)
+> * JXLS 範本定義總模組：👉 [`doc/design/jxls-template-export.md`](../design/jxls-template-export.md)
+> * 欄位動態映射引擎核心設計：👉 [`doc/design/jxls-template-export/04-dynamic-field-mapping-engine.md`](../design/jxls-template-export/04-dynamic-field-mapping-engine.md)
+> * 實體 Excel 測試範本庫：👉 [`doc/template/README.md`](../template/README.md)
 
 ---
 
@@ -101,7 +101,7 @@ flowchart TD
 
 ## 2. REST API 測試端點總覽
 
-控制器類別：[`ExcelTemplateExportController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/template/ExcelTemplateExportController.java)  
+控制器類別：[`ExcelTemplateExportController`](../../src/main/java/com/example/demo/presentation/controller/template/ExcelTemplateExportController.java)  
 基礎路徑 (Base URL)：`http://localhost:8080/api/v1/excel/templates`
 
 | # | HTTP 方法 | 端點路徑 (Endpoint) | 功能說明 | 核心展示特性 | 預期回應 |
@@ -119,16 +119,16 @@ flowchart TD
 ## 3. 測試範本庫與領域聚合根資料集
 
 ### 3.1 實體 Excel 測試範本
-測試所需的真實 `.xlsx` 範本檔案位於 [`src/main/resources/templates/excel/`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/resources/templates/excel/) 與 [`doc/template/`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/)：
+測試所需的真實 `.xlsx` 範本檔案位於 [`src/main/resources/templates/excel/`](../../src/main/resources/templates/excel/) 與 [`doc/template/`](../template/)：
 
 | 範本識別鍵 (`templateKey`) | 範本檔案路徑 | 範本主要排版與結構特徵 |
 | :--- | :--- | :--- |
-| `material_master` | [`material_master.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/material_master.xlsx) | 物料主檔清單。含公司大標題、產製日期、第 3 列深藍色表頭（A:序號, B:物料料號, C:品名, D:規格, E:分類, F:單位, G:標準單價），第 4 列 `jx:each(items="materials" var="m")`，底部 G 欄帶有動態加總公式 `=SUM(G4:G4)`。 |
-| `bom_cost_analysis` | [`bom_cost_analysis.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/bom_cost_analysis.xlsx) | 產品結構與配方成本分析表。包含多階子料件迴圈、基準用量、損耗率、動態用量公式 `=H4*(1+I4)` 與成本小計 `=J4*K4`，合計彙總列 `=SUM(L4:L4)`。 |
-| `procurement_comparison` | [`procurement_comparison.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/procurement_comparison.xlsx) | 採購詢價比價單。表頭帶詢價單號與供應商資訊，明細列包含採購料號、數量、目標單價、最低報價與預估價差。 |
+| `material_master` | [`material_master.xlsx`](../template/material_master.xlsx) | 物料主檔清單。含公司大標題、產製日期、第 3 列深藍色表頭（A:序號, B:物料料號, C:品名, D:規格, E:分類, F:單位, G:標準單價），第 4 列 `jx:each(items="materials" var="m")`，底部 G 欄帶有動態加總公式 `=SUM(G4:G4)`。 |
+| `bom_cost_analysis` | [`bom_cost_analysis.xlsx`](../template/bom_cost_analysis.xlsx) | 產品結構與配方成本分析表。包含多階子料件迴圈、基準用量、損耗率、動態用量公式 `=H4*(1+I4)` 與成本小計 `=J4*K4`，合計彙總列 `=SUM(L4:L4)`。 |
+| `procurement_comparison` | [`procurement_comparison.xlsx`](../template/procurement_comparison.xlsx) | 採購詢價比價單。表頭帶詢價單號與供應商資訊，明細列包含採購料號、數量、目標單價、最低報價與預估價差。 |
 
 ### 3.2 系統預載之真實物料領域資料集 (H2 Database)
-系統啟動時已由 [`src/main/resources/sql/material_bom_test_data.sql`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/resources/sql/material_bom_test_data.sql) 預載了完整資料：
+系統啟動時已由 [`src/main/resources/sql/material_bom_test_data.sql`](../../src/main/resources/sql/material_bom_test_data.sql) 預載了完整資料：
 * `MAT-FG-001`：4K 專業商用巡檢無人機旗艦裝配 (PRO-4K)（成品，單價 $128,000.00）
 * `MAT-SFG-001`：飛控主板電路總成 (FC-STM32H7)（半成品，單價 $4,800.00）
 * `MAT-SFG-002`：2212 920KV 無刷動力馬達組（半成品，單價 $680.00）
@@ -739,13 +739,13 @@ pm.test("Excel binary response is valid and non-empty", function () {
 
 | 測試類別 | 測試案例數 | 驗證範疇與情境 |
 | :--- | :---: | :--- |
-| [`ExcelTemplateExportControllerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/presentation/controller/ExcelTemplateExportControllerTest.java) | 9 | 驗證範本清單探索、單一範本查詢、標準匯出、標準串流、**自訂映射 Buffered 匯出**、**自訂映射 Streaming 串流直出**、**Dry-Run Context 預覽**、404 不存在錯誤處置。 |
-| [`ExcelTemplateCommandServiceTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/application/service/template/ExcelTemplateCommandServiceTest.java) | 8 | 驗證應用層 Command 協調、自訂映射規格組裝、串流協調、Dry-Run 預覽、範本不存在與底層寫入錯誤包裝。 |
-| [`JxlsFieldMappingIntegrationTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/template/JxlsFieldMappingIntegrationTest.java) | 1 | **端到端實測**：使用純 Java Material Aggregate 結合實體 `material_master.xlsx` 渲染，以 Apache POI 檢驗資料正確展開與公式 `=SUM(G4:G6)` 平移。 |
-| [`JxlsFieldMappingEngineTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/mapping/engine/JxlsFieldMappingEngineTest.java) | 2 | 驗證屬性路徑導航快取、SpEL 虛擬表達式求值、預設值保底與集合迭代別名相容性。 |
-| [`FieldConverterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/mapping/converter/FieldConverterTest.java) | 4 | 驗證 `CurrencyFieldConverter`、`DateFormatFieldConverter`、`EnumDictionaryConverter` 與 `MaskingFieldConverter` 各項轉換策略。 |
-| [`ValueObjectSmartUnboxerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/mapping/engine/ValueObjectSmartUnboxerTest.java) | 1 | 驗證 `MaterialCode`, `Money`, `Quantity`, `BomVersion`, `UnitOfMeasure` 等 Value Object 自動開箱。 |
-| [`JsonTemplateMappingLoaderTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/mapping/registry/JsonTemplateMappingLoaderTest.java) | 2 | 驗證外部 JSON 設定反序列化為不可變 Record 規格及雙向 Round-trip 序列化一致性。 |
+| [`ExcelTemplateExportControllerTest`](../../src/test/java/com/example/demo/presentation/controller/template/ExcelTemplateExportControllerTest.java) | 9 | 驗證範本清單探索、單一範本查詢、標準匯出、標準串流、**自訂映射 Buffered 匯出**、**自訂映射 Streaming 串流直出**、**Dry-Run Context 預覽**、404 不存在錯誤處置。 |
+| [`ExcelTemplateCommandServiceTest`](../../src/test/java/com/example/demo/application/service/template/ExcelTemplateCommandServiceTest.java) | 8 | 驗證應用層 Command 協調、自訂映射規格組裝、串流協調、Dry-Run 預覽、範本不存在與底層寫入錯誤包裝。 |
+| [`JxlsFieldMappingIntegrationTest`](../../src/test/java/com/example/demo/infrastructure/adapter/template/JxlsFieldMappingIntegrationTest.java) | 1 | **端到端實測**：使用純 Java Material Aggregate 結合實體 `material_master.xlsx` 渲染，以 Apache POI 檢驗資料正確展開與公式 `=SUM(G4:G6)` 平移。 |
+| [`JxlsFieldMappingEngineTest`](../../src/test/java/com/example/demo/infrastructure/template/mapping/engine/JxlsFieldMappingEngineTest.java) | 2 | 驗證屬性路徑導航快取、SpEL 虛擬表達式求值、預設值保底與集合迭代別名相容性。 |
+| [`FieldConverterTest`](../../src/test/java/com/example/demo/infrastructure/template/mapping/converter/FieldConverterTest.java) | 4 | 驗證 `CurrencyFieldConverter`、`DateFormatFieldConverter`、`EnumDictionaryConverter` 與 `MaskingFieldConverter` 各項轉換策略。 |
+| [`ValueObjectSmartUnboxerTest`](../../src/test/java/com/example/demo/infrastructure/template/mapping/engine/ValueObjectSmartUnboxerTest.java) | 1 | 驗證 `MaterialCode`, `Money`, `Quantity`, `BomVersion`, `UnitOfMeasure` 等 Value Object 自動開箱。 |
+| [`JsonTemplateMappingLoaderTest`](../../src/test/java/com/example/demo/infrastructure/template/mapping/registry/JsonTemplateMappingLoaderTest.java) | 2 | 驗證外部 JSON 設定反序列化為不可變 Record 規格及雙向 Round-trip 序列化一致性。 |
 
 ---
 

@@ -1,11 +1,11 @@
 # 維度五 Part 1：Excel 企業級報表樣式、動態公式與安全防護底層引擎規範 (Report Styles, Dynamic Formulas & Sheet Protection Engine Guide)
 
-> 📌 本文件座落於 [`doc/design/template-styles-and-security/01-engine-styles-and-protection.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security/01-engine-styles-and-protection.md)，屬於「維度五：企業級報表樣式、公式與安全防護」之【Part 1：底層樣式、公式與防護引擎規範】。  
+> 📌 本文件座落於 [`doc/design/template-styles-and-security/01-engine-styles-and-protection.md`](01-engine-styles-and-protection.md)，屬於「維度五：企業級報表樣式、公式與安全防護」之【Part 1：底層樣式、公式與防護引擎規範】。  
 > 詳述 `excel-module` 中基於 **Clean Architecture 六角形架構**、**Java 21 Record**、**雙引擎動態適配 (FastExcel & Apache POI)** 與 **宣告式註解驅動** 所打造之企業級 Excel 報表樣式、動態公式計算與試算表防篡改保護方案。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度五：企業級報表樣式、動態公式與安全防護架構總覽 (template-styles-and-security.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security.md)  
-> • 業務策略工廠：👉 [維度五 Part 2：企業級報表裝飾策略工廠模式設計指南 (02-customizable-report-decorator.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/template-styles-and-security/02-customizable-report-decorator.md)
+> • 模組入口主文件：👉 [維度五：企業級報表樣式、動態公式與安全防護架構總覽 (template-styles-and-security.md)](../template-styles-and-security.md)  
+> • 業務策略工廠：👉 [維度五 Part 2：企業級報表裝飾策略工廠模式設計指南 (02-customizable-report-decorator.md)](02-customizable-report-decorator.md)
 
 ---
 
@@ -30,7 +30,7 @@
   * 應用層（Application Layer）全面使用不可變 Java 21 Record 封裝樣式、區間、公式與防護參數，**100% 杜絕 Apache POI 與 FastExcel 技術侵入應用層與領域層**。
 * 🎯 **宣告式 Model 驅動與命令式 Command 雙軌並進 (Declarative & Programmatic Dual-Track)**：
   * **宣告式**：在 JavaBean 或 Java 21 Record 上透過註解（`@ExcelColumn(formula = "B{row}*C{row}")`、`@ExcelSheet(protectPassword = "...")`）實現零程式碼侵入的智慧生成。
-  * **命令式**：透過結構化的 [`WriteSheetCommand`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/command/WriteSheetCommand.java) 支援複雜客製化動態報表建構。
+  * **命令式**：透過結構化的 [`WriteSheetCommand`](../../../src/main/java/com/example/demo/application/shared/command/WriteSheetCommand.java) 支援複雜客製化動態報表建構。
 * 🎯 **動態雙引擎全覆蓋適配 (Dynamic Dual-Engine Parity)**：
   * **Apache POI 5.5.1 (SXSSF)**：支援 100% 完整全特性（多階合併、動態公式、工作表保護、儲存格鎖定、列印頁首頁尾巨集標籤）。
   * **FastExcel 0.20.2**：針對百萬級巨量大數據，提供極致效能的常數級記憶體合併、公式寫入與工作表防護。
@@ -86,7 +86,7 @@ flowchart TD
 
 ## 3. 應用層純值物件設計 (Pure Java 21 Records - Value Objects)
 
-所有值物件皆座落於 [`com.example.demo.application.shared.vo`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/vo)，無任何 Spring、JPA、POI 或 FastExcel 依賴，符合 `AGENTS.md` 規範。
+所有值物件皆座落於 [`com.example.demo.application.shared.vo`](../../../src/main/java/com/example/demo/application/shared/vo)，無任何 Spring、JPA、POI 或 FastExcel 依賴，符合 `AGENTS.md` 規範。
 
 ### 3.1 儲存格合併區間 (`CellRange`)
 代表一個封閉的矩形合併區間，包含起始與結束列號/欄號（0-based）：
@@ -275,7 +275,7 @@ public record SheetHeaderFooterConfig(
 }
 ```
 
-### 3.5 擴充 [`WriteSheetCommand`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/command/WriteSheetCommand.java)
+### 3.5 擴充 [`WriteSheetCommand`](../../../src/main/java/com/example/demo/application/shared/command/WriteSheetCommand.java)
 保持 100% 向下相容，在原有的 Record 擴充新維度欄位，並提供流暢的 Builder：
 
 ```java
@@ -301,7 +301,7 @@ public record WriteSheetCommand(
 
 ## 4. 基礎設施層雙引擎適配實作 (Infrastructure Adapters)
 
-### 4.1 Apache POI 適配器 ([`PoiSxssfWriterAdapter.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java))
+### 4.1 Apache POI 適配器 ([`PoiSxssfWriterAdapter.java`](../../../src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java))
 Apache POI 具備 Office OpenXML 最完備的規範支援，負責承載企業全特性：
 
 ```java
@@ -359,7 +359,7 @@ private void applyAdvancedFeatures(SXSSFWorkbook workbook, SXSSFSheet sheet, Wri
 }
 ```
 
-### 4.2 FastExcel 適配器 ([`FastExcelWriterAdapter.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java))
+### 4.2 FastExcel 適配器 ([`FastExcelWriterAdapter.java`](../../../src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java))
 FastExcel 0.20.2 原生支援高性能合併、公式與工作表防護，適合海量資料串流輸出：
 
 ```java
@@ -453,7 +453,7 @@ public record MaterialCostAnalysisModel(
 ) {}
 ```
 
-### 5.2 [`ExcelBeanAssembler`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java) 動態解析演算法
+### 5.2 [`ExcelBeanAssembler`](../../../src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java) 動態解析演算法
 在 `ExcelBeanAssembler.toSheetCommand(List<T> beans, Class<T> modelClass)` 中：
 1. **解析表頭與起始列**：
    * 標題列位於第 1 列 (`row 0`)，資料列自第 2 列起算 (`row 1`，對應 Excel 標號 2)。
@@ -544,10 +544,10 @@ Feature: 企業級報表樣式、動態公式與安全防護驗證 (Enterprise R
    * 於 `application/shared/vo/` 建立 `CellRange`、`CellCoordinate`、`SheetProtectionConfig`、`SheetHeaderFooterConfig`。
    * 擴充 `WriteSheetCommand`。
 2. **Phase 2 (雙引擎適配實作)**：
-   * 升級 [`PoiSxssfWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java) 支援全功能。
-   * 升級 [`FastExcelWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java) 支援合併、公式與防護。
+   * 升級 [`PoiSxssfWriterAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java) 支援全功能。
+   * 升級 [`FastExcelWriterAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java) 支援合併、公式與防護。
 3. **Phase 3 (宣告式註解動態替換)**：
-   * 升級 `@ExcelColumn` 與 `@ExcelSheet`，並在 [`ExcelBeanAssembler`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java) 中實作 `{row}` 自動替換。
+   * 升級 `@ExcelColumn` 與 `@ExcelSheet`，並在 [`ExcelBeanAssembler`](../../../src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java) 中實作 `{row}` 自動替換。
 4. **Phase 4 (端對端測試驗證)**：
    * 針對 POI 與 FastExcel 雙引擎撰寫 Gherkin BDD 完整單元與整合測試。
 

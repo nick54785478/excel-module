@@ -1,11 +1,11 @@
 # 維度三 Part 2：StAX/SAX 惰性拉取式串流讀取與分塊消費 (Streaming Read, Chunk Consumer & Listener)
 
-> 📌 本文件座落於 [`doc/design/streaming-processing/02-streaming-read-and-chunk-consumer.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing/02-streaming-read-and-chunk-consumer.md)，屬於「維度三：大數據分塊串流消費」之【Part 2：StAX/SAX 惰性拉取式串流讀取與分塊消費】。  
+> 📌 本文件座落於 [`doc/design/streaming-processing/02-streaming-read-and-chunk-consumer.md`](02-streaming-read-and-chunk-consumer.md)，屬於「維度三：大數據分塊串流消費」之【Part 2：StAX/SAX 惰性拉取式串流讀取與分塊消費】。  
 > 詳述基於 StAX / SAX 之大數據惰性解析、逐列消費 (`ExcelRowConsumer`)、分塊批次消費 (`ExcelChunkConsumer`)、全生命週期事件監聽 (`ExcelStreamListener`) 以及主動中斷控制 (`stop()`)。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度三：大數據分塊串流消費架構總覽 (streaming-processing.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing.md)  
-> • 串流寫出與 Flush：👉 [維度三 Part 1：大數據串流寫出與常數記憶體沖刷 (01-streaming-write-and-memory-flush.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/streaming-processing/01-streaming-write-and-memory-flush.md)
+> • 模組入口主文件：👉 [維度三：大數據分塊串流消費架構總覽 (streaming-processing.md)](../streaming-processing.md)  
+> • 串流寫出與 Flush：👉 [維度三 Part 1：大數據串流寫出與常數記憶體沖刷 (01-streaming-write-and-memory-flush.md)](01-streaming-write-and-memory-flush.md)
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## 2. 三大消費模式與回呼契約 (Pure Functional SPI)
 
-座落於 [`com.example.demo.application.shared.stream`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/stream)：
+座落於 [`com.example.demo.application.shared.stream`](../../../src/main/java/com/example/demo/application/shared/stream)：
 
 ### 2.1 逐列即時消費：`ExcelRowConsumer`
 適用於逐列檢核、即時轉送訊息佇列 (MQ)：
@@ -87,6 +87,6 @@ excelReaderPort.readChunked(inputStream, query, 500, (chunk, ctx) -> {
 
 ## 4. 單元與整合測試驗證 (Testing & Verification)
 
-* [`FastExcelReaderAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/core/FastExcelReaderAdapterTest.java)：驗證逐列串流讀取、分塊消費批次組裝、`stop()` 中斷與標頭自適應。
-* [`PoiSaxReaderAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/core/PoiSaxReaderAdapterTest.java)：驗證 POI SAX 串流解析在大檔案下的記憶體平穩度與型別還原。
+* [`FastExcelReaderAdapterTest`](../../../src/test/java/com/example/demo/infrastructure/adapter/core/FastExcelReaderAdapterTest.java)：驗證逐列串流讀取、分塊消費批次組裝、`stop()` 中斷與標頭自適應。
+* [`PoiSaxReaderAdapterTest`](../../../src/test/java/com/example/demo/infrastructure/adapter/core/PoiSaxReaderAdapterTest.java)：驗證 POI SAX 串流解析在大檔案下的記憶體平穩度與型別還原。
 

@@ -1,7 +1,7 @@
 # 維度一：宣告式物件映射架構總覽 (Dimension 1: Declarative Bean Mapping Hub)
 
-> 📌 本文件座落於 [`doc/design/declarative-bean-mapping.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping.md)，作為 `excel-module` 企業級擴充藍圖 **「維度一：宣告式物件映射」** 的核心入口與子模組總覽導讀。  
-> 總體架構請參閱：👉 [Excel 模組架構設計與演進藍圖 (architecture-design.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/architecture-design.md)。
+> 📌 本文件座落於 [`doc/design/declarative-bean-mapping.md`](declarative-bean-mapping.md)，作為 `excel-module` 企業級擴充藍圖 **「維度一：宣告式物件映射」** 的核心入口與子模組總覽導讀。  
+> 總體架構請參閱：👉 [Excel 模組架構設計與演進藍圖 (architecture-design.md)](architecture-design.md)。
 
 ---
 
@@ -62,13 +62,13 @@ flowchart TD
 
 ## 2. 專題子文件導讀與跳轉索引 (Specialized Documentation Navigation)
 
-本子模組之詳細技術規格已依職責切分收納於專屬目錄 [`doc/design/declarative-bean-mapping/`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping/) 中：
+本子模組之詳細技術規格已依職責切分收納於專屬目錄 [`doc/design/declarative-bean-mapping/`](declarative-bean-mapping/) 中：
 
 | 專題技術文件 | 核心關注點 | 適合閱讀對象 | 涵蓋核心元件 |
 | :--- | :--- | :--- | :--- |
-| 👉 **[Part 1：宣告式註解、雙層反射快取與型別容錯轉換 (01-reflection-cache-and-converters.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping/01-reflection-cache-and-converters.md)** | **註解與組裝核心引擎**<br/>• `@ExcelSheet` / `@ExcelColumn` 參數<br/>• JavaBean 與 Record 雙軌建構<br/>• `ConcurrentHashMap` 反射快取<br/>• 容錯千分位逗號與日期轉換 | 架構師、底層工具庫開發者、效能調優人員 | `@ExcelSheet`<br/>`@ExcelColumn`<br/>`ExcelBeanAssembler`<br/>`OrderImportModel`<br/>`ProductRecordModel` |
-| 👉 **[Part 2：應用層 UseCase、CQRS 服務調度與 REST 端點 (02-ports-usecases-and-rest-binding.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping/02-ports-usecases-and-rest-binding.md)** | **分層架構與 REST 整合**<br/>• Inbound UseCases 強型別泛型合約<br/>• CQRS Application Services 協調<br/>• Outbound Ports 純淨抽象隔離<br/>• REST 端點與 ResourceAssembler | 應用開發者、API 設計師、前後端串接者 | `ExportExcelUseCase`<br/>`ImportExcelUseCase`<br/>`ExcelExportApplicationService`<br/>`ExcelBeanMappingController`<br/>`ExcelWriterPort` |
-| 👉 **[Part 3：宣告式模型自動探測、別名註冊表與動態工作表路由 (03-sheet-model-registry.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/declarative-bean-mapping/03-sheet-model-registry.md)** | **動態模型註冊與工作表路由**<br/>• `ExcelSheetModelRegistryPort` (純淨 Port)<br/>• `ExcelSheetModelRegistryAdapter` (三層高效比對)<br/>• `ExcelSheetModelConfiguration` (Spring ASM 掃描)<br/>• 表現層動態調度與零字串硬編碼 | 架構師、應用開發者、維運人員 | `ExcelSheetModelRegistryPort`<br/>`ExcelSheetModelRegistryAdapter`<br/>`ExcelSheetModelConfiguration`<br/>`MaterialBomExcelController` |
+| 👉 **[Part 1：宣告式註解、雙層反射快取與型別容錯轉換 (01-reflection-cache-and-converters.md)](declarative-bean-mapping/01-reflection-cache-and-converters.md)** | **註解與組裝核心引擎**<br/>• `@ExcelSheet` / `@ExcelColumn` 參數<br/>• JavaBean 與 Record 雙軌建構<br/>• `ConcurrentHashMap` 反射快取<br/>• 容錯千分位逗號與日期轉換 | 架構師、底層工具庫開發者、效能調優人員 | `@ExcelSheet`<br/>`@ExcelColumn`<br/>`ExcelBeanAssembler`<br/>`OrderImportModel`<br/>`ProductRecordModel` |
+| 👉 **[Part 2：應用層 UseCase、CQRS 服務調度與 REST 端點 (02-ports-usecases-and-rest-binding.md)](declarative-bean-mapping/02-ports-usecases-and-rest-binding.md)** | **分層架構與 REST 整合**<br/>• Inbound UseCases 強型別泛型合約<br/>• CQRS Application Services 協調<br/>• Outbound Ports 純淨抽象隔離<br/>• REST 端點與 ResourceAssembler | 應用開發者、API 設計師、前後端串接者 | `ExportExcelUseCase`<br/>`ImportExcelUseCase`<br/>`ExcelExportApplicationService`<br/>`ExcelBeanMappingController`<br/>`ExcelWriterPort` |
+| 👉 **[Part 3：宣告式模型自動探測、別名註冊表與動態工作表路由 (03-sheet-model-registry.md)](declarative-bean-mapping/03-sheet-model-registry.md)** | **動態模型註冊與工作表路由**<br/>• `ExcelSheetModelRegistryPort` (純淨 Port)<br/>• `ExcelSheetModelRegistryAdapter` (三層高效比對)<br/>• `ExcelSheetModelConfiguration` (Spring ASM 掃描)<br/>• 表現層動態調度與零字串硬編碼 | 架構師、應用開發者、維運人員 | `ExcelSheetModelRegistryPort`<br/>`ExcelSheetModelRegistryAdapter`<br/>`ExcelSheetModelConfiguration`<br/>`MaterialBomExcelController` |
 
 ---
 
@@ -76,15 +76,15 @@ flowchart TD
 
 | 分層 (Layer) | 元件名稱 / 介面 | 角色與職責 | AGENTS.md 命名規範 |
 | :--- | :--- | :--- | :--- |
-| **Presentation** | [`ExcelBeanMappingController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/core/ExcelBeanMappingController.java) | 提供 JavaBean 與 Record 匯入匯出 REST API | Controller |
-| **Presentation** | [`ExcelBeanMappingResourceAssembler`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/assembler/ExcelBeanMappingResourceAssembler.java) | ACL 防腐層，負責 Request/Response 與 Model 間轉換 | Assembler |
-| **Application (Port In)** | [`ExportExcelUseCase`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/in/core/ExportExcelUseCase.java)<br>[`ImportExcelUseCase`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/in/core/ImportExcelUseCase.java) | 應用層強型別泛型匯出與匯入 UseCase 契約 | `*UseCase` (Rule 3-8) |
-| **Application (Service)** | [`ExcelExportApplicationService`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/service/ExcelExportApplicationService.java)<br>[`ExcelImportApplicationService`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/service/ExcelImportApplicationService.java) | 協調調度業務流程，委派組裝器與底層 Port | `*ApplicationService` (Rule 3-9) |
-| **Application (Assembler)**| [`ExcelBeanAssembler`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java) | 核心組裝器，負責雙層反射快取、註解解析與雙軌實例建構 | Assembler |
-| **Application (Annotation)**| [`@ExcelSheet`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/annotation/mapping/ExcelSheet.java)<br>[`@ExcelColumn`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/annotation/mapping/ExcelColumn.java) | 工作表名稱、欄位索引、千分位格式化與公式宣告 | Annotation |
-| **Application (Port Out)**| [`ExcelWriterPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/core/ExcelWriterPort.java)<br>[`ExcelReaderPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/core/ExcelReaderPort.java)<br>[`ExcelSheetModelRegistryPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/core/ExcelSheetModelRegistryPort.java) | 純粹向外 SPI 技術契約（讀寫引擎與宣告式工作表模型路由查表） | `*Port` (Rule 3-8) |
-| **Infrastructure (Adapter)** | [`FastExcelWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java)<br>[`PoiSxssfWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java)<br>[`ExcelSheetModelRegistryAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/core/ExcelSheetModelRegistryAdapter.java) | FastExcel 與 Apache POI 實體檔案寫入/解析適配器，以及宣告式模型多別名高效路由適配器 | `*Adapter` (Rule 3-9) |
-| **Configuration (The Dirtiest Layer)** | [`ExcelSheetModelConfiguration`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/config/ExcelSheetModelConfiguration.java) | 利用 Spring 位元組碼掃描器自動探測 `@ExcelSheet` 類別並動態裝配至註冊表 | Configuration (Rule 40-41) |
+| **Presentation** | [`ExcelBeanMappingController`](../../src/main/java/com/example/demo/presentation/controller/core/ExcelBeanMappingController.java) | 提供 JavaBean 與 Record 匯入匯出 REST API | Controller |
+| **Presentation** | [`ExcelBeanMappingResourceAssembler`](../../src/main/java/com/example/demo/presentation/assembler/ExcelBeanMappingResourceAssembler.java) | ACL 防腐層，負責 Request/Response 與 Model 間轉換 | Assembler |
+| **Application (Port In)** | [`ExportExcelUseCase`](../../src/main/java/com/example/demo/application/port/in/core/ExportExcelUseCase.java)<br>[`ImportExcelUseCase`](../../src/main/java/com/example/demo/application/port/in/core/ImportExcelUseCase.java) | 應用層強型別泛型匯出與匯入 UseCase 契約 | `*UseCase` (Rule 3-8) |
+| **Application (Service)** | [`ExcelCommandService`](../../src/main/java/com/example/demo/application/service/core/ExcelCommandService.java)<br>[`ExcelQueryService`](../../src/main/java/com/example/demo/application/service/core/ExcelQueryService.java) | 協調調度業務流程，委派組裝器與底層 Port | `*CommandService` / `*QueryService` (Rule 3-9) |
+| **Application (Assembler)**| [`ExcelBeanAssembler`](../../src/main/java/com/example/demo/application/assembler/ExcelBeanAssembler.java) | 核心組裝器，負責雙層反射快取、註解解析與雙軌實例建構 | Assembler |
+| **Application (Annotation)**| [`@ExcelSheet`](../../src/main/java/com/example/demo/application/annotation/mapping/ExcelSheet.java)<br>[`@ExcelColumn`](../../src/main/java/com/example/demo/application/annotation/mapping/ExcelColumn.java) | 工作表名稱、欄位索引、千分位格式化與公式宣告 | Annotation |
+| **Application (Port Out)**| [`ExcelWriterPort`](../../src/main/java/com/example/demo/application/port/out/core/ExcelWriterPort.java)<br>[`ExcelReaderPort`](../../src/main/java/com/example/demo/application/port/out/core/ExcelReaderPort.java)<br>[`ExcelSheetModelRegistryPort`](../../src/main/java/com/example/demo/application/port/out/core/ExcelSheetModelRegistryPort.java) | 純粹向外 SPI 技術契約（讀寫引擎與宣告式工作表模型路由查表） | `*Port` (Rule 3-8) |
+| **Infrastructure (Adapter)** | [`FastExcelWriterAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/FastExcelWriterAdapter.java)<br>[`PoiSxssfWriterAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/PoiSxssfWriterAdapter.java)<br>[`ExcelSheetModelRegistryAdapter`](../../src/main/java/com/example/demo/infrastructure/adapter/core/ExcelSheetModelRegistryAdapter.java) | FastExcel 與 Apache POI 實體檔案寫入/解析適配器，以及宣告式模型多別名高效路由適配器 | `*Adapter` (Rule 3-9) |
+| **Configuration (The Dirtiest Layer)** | [`ExcelSheetModelConfiguration`](../../src/main/java/com/example/demo/config/ExcelSheetModelConfiguration.java) | 利用 Spring 位元組碼掃描器自動探測 `@ExcelSheet` 類別並動態裝配至註冊表 | Configuration (Rule 40-41) |
 
 ---
 
@@ -115,8 +115,8 @@ sequenceDiagram
 
 ## 5. 測試驗證全景 (Testing & Verification Status)
 
-* [`ExcelBeanAssemblerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/application/assembler/ExcelBeanAssemblerTest.java)：驗證反射快取、POJO 與 Record 雙軌轉換、千分位容錯、公式與標題解析。
-* [`ExcelBeanMappingControllerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/presentation/controller/core/ExcelBeanMappingControllerTest.java)：驗證 5 隻端點之 JSON 匯出、串流產製與 Multipart 上傳反序列化。
+* [`ExcelBeanAssemblerTest`](../../src/test/java/com/example/demo/application/assembler/ExcelBeanAssemblerTest.java)：驗證反射快取、POJO 與 Record 雙軌轉換、千分位容錯、公式與標題解析。
+* [`ExcelBeanMappingControllerTest`](../../src/test/java/com/example/demo/presentation/controller/core/ExcelBeanMappingControllerTest.java)：驗證 5 隻端點之 JSON 匯出、串流產製與 Multipart 上傳反序列化。
 
 ---
 

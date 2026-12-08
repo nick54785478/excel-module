@@ -1,7 +1,7 @@
 # Part 6：JXLS 範本資料庫維護管理與六角形架構 CRUD 規範 (06-excel-template-management-crud.md)
 
-> 📌 本文件座落於 [`doc/design/jxls-template-export/06-excel-template-management-crud.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export/06-excel-template-management-crud.md)，隸屬於 **「維度七：JXLS 宣告式範本定義與安全填充模組」**。  
-> 總覽導讀請參閱：👉 [JXLS 範本定義與安全填充架構總覽 (jxls-template-export.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export.md)。
+> 📌 本文件座落於 [`doc/design/jxls-template-export/06-excel-template-management-crud.md`](06-excel-template-management-crud.md)，隸屬於 **「維度七：JXLS 宣告式範本定義與安全填充模組」**。  
+> 總覽導讀請參閱：👉 [JXLS 範本定義與安全填充架構總覽 (jxls-template-export.md)](../jxls-template-export.md)。
 
 ---
 
@@ -146,7 +146,7 @@ CREATE INDEX idx_excel_template_tenant ON t_excel_template(tenant_id);
 
 ## 4. RESTful API 規格 (API Endpoint Specifications)
 
-統一由 [`ExcelTemplateExportController.java`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/template/ExcelTemplateExportController.java) 對外提供標準 REST 端點：
+統一由 [`ExcelTemplateExportController.java`](../../../src/main/java/com/example/demo/presentation/controller/template/ExcelTemplateExportController.java) 對外提供標準 REST 端點：
 
 ### 4.1 範本管理與查詢端點
 
@@ -172,7 +172,7 @@ CREATE INDEX idx_excel_template_tenant ON t_excel_template(tenant_id);
 
 ## 5. 零停機熱刷新機制 (Zero-Downtime Cache Invalidation)
 
-為維持 $O(1)$ 的極速記憶體渲染效能，[`ClasspathExcelTemplateRegistryAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/template/ClasspathExcelTemplateRegistryAdapter.java) 維護了位元組二進位快取池 (`templateCache`)：
+為維持 $O(1)$ 的極速記憶體渲染效能，[`ClasspathExcelTemplateRegistryAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/template/ClasspathExcelTemplateRegistryAdapter.java) 維護了位元組二進位快取池 (`templateCache`)：
 
 ```mermaid
 flowchart TD

@@ -3,9 +3,9 @@
 > 📌 **文件位置**：`doc/test/custom_validation_testing_guide.md`  
 > 🎯 **適用對象**：測試工程師 (QA)、前端開發人員、維運工程師、第三方系統整合人員  
 > 📖 **相關參考文件**：
-> * 維護與業務規則擴充手冊：[`doc/maintenance/custom-validation-and-error-feedback-manual.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/maintenance/custom-validation-and-error-feedback-manual.md)
-> * 底層架構設計指南：[`doc/design/custom-validation-and-error-feedback.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/custom-validation-and-error-feedback.md)
-> * 實體測試範本庫：[`doc/template/README.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/README.md)
+> * 維護與業務規則擴充手冊：[`doc/maintenance/custom-validation-and-error-feedback-manual.md`](../maintenance/custom-validation-and-error-feedback-manual.md)
+> * 底層架構設計指南：[`doc/design/custom-validation-and-error-feedback.md`](../design/custom-validation-and-error-feedback.md)
+> * 實體測試範本庫：[`doc/template/README.md`](../template/README.md)
 
 ---
 
@@ -50,8 +50,8 @@ flowchart TD
    * 嚴格禁止傳統「Fail-Fast」遇錯即斷行為。
    * 即使第 2 列出錯，系統仍須持續掃描至最後一列，並在同一列中同時觸發多項不同規則（例如金額負數且數量為零）。
 2. **雙軌反序列化支援**：
-   * 傳統 **JavaBean 模式**（如 [`OrderModel`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/model/demo/OrderModel.java)）。
-   * 現代 **Java 21 Record 模式**（如 [`ProductRecordModel`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/model/demo/ProductRecordModel.java)）。
+   * 傳統 **JavaBean 模式**（如 [`OrderModel`](../../src/main/java/com/example/demo/application/shared/model/demo/OrderModel.java)）。
+   * 現代 **Java 21 Record 模式**（如 [`ProductRecordModel`](../../src/main/java/com/example/demo/application/shared/model/demo/ProductRecordModel.java)）。
 3. **高傳真視覺化錯誤回標檔**：
    * 保持原始上傳檔案之所有工作表、字體與排版樣式。
    * 違規儲存格精確套用淡紅底色（`#FFC7CE` / ROSE）與深紅文字（`#9C0006` / DARK_RED）。
@@ -61,7 +61,7 @@ flowchart TD
 
 ## 2. REST API 測試端點總覽 (精簡 5 隻核心接口)
 
-控制器類別：[`ExcelValidationController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/validation/ExcelValidationController.java)  
+控制器類別：[`ExcelValidationController`](../../src/main/java/com/example/demo/presentation/controller/validation/ExcelValidationController.java)  
 基礎路徑 (Base URL)：`http://localhost:8080/api/v1/excel/validation`
 
 經過架構重構與開放封閉原則 (OCP) 收斂，介面已由過往為各業務硬編碼之重複端點全面精簡為 **5 隻高內聚核心 API**：
@@ -78,14 +78,14 @@ flowchart TD
 
 ## 3. 測試範本與違規資料設計矩陣
 
-測試所需之真實 `.xlsx` 檔案均位於 [`doc/template/`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/)，各範本之預期資料情境如下：
+測試所需之真實 `.xlsx` 檔案均位於 [`doc/template/`](../template/)，各範本之預期資料情境如下：
 
 | 測試範本檔案 | 對應模型 | 測試資料筆數 | 預期檢核結果 | 違規列號與原因分析 |
 | :--- | :--- | :---: | :---: | :--- |
-| [`ORDER_IMPORT_SUCCESS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/ORDER_IMPORT_SUCCESS.xlsx) | [`OrderModel`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/model/demo/OrderModel.java) | 3 | **100% 合格** | 全數通過，無任何違規錯誤。 |
-| [`ORDER_IMPORT_WITH_ERRORS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/ORDER_IMPORT_WITH_ERRORS.xlsx) | [`OrderModel`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/model/demo/OrderModel.java) | 4 | **4 處錯誤違規** | • **第 3 列 (ORD-ERR-002)**：金額 `-500.00` 違規<br>• **第 4 列 (ORD-ERR-003)**：數量 `0` 且金額 `0.00` (同時觸發兩項規則)<br>• **第 5 列 (ORD-ERR-004)**：數量 `-5` 違規 |
-| [`PRODUCT_IMPORT_SUCCESS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/PRODUCT_IMPORT_SUCCESS.xlsx) | [`ProductRecordModel`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/model/demo/ProductRecordModel.java) | 3 | **100% 合格** | Record 不可變模型宣告式映射全數合格。 |
-| [`PRODUCT_IMPORT_WITH_ERRORS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/PRODUCT_IMPORT_WITH_ERRORS.xlsx) | [`ProductRecordModel`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/model/demo/ProductRecordModel.java) | 4 | **3 處錯誤違規** | • **第 3 列 (PROD-E01)**：售價 `-120.00` 違規<br>• **第 4 列 (PROD-E02)**：售價 `0.00` 違規<br>• **第 5 列 (PROD-E03)**：庫存量 `-50` 違規 |
+| [`ORDER_IMPORT_SUCCESS.xlsx`](../template/ORDER_IMPORT_SUCCESS.xlsx) | [`OrderModel`](../../src/main/java/com/example/demo/application/shared/model/demo/OrderModel.java) | 3 | **100% 合格** | 全數通過，無任何違規錯誤。 |
+| [`ORDER_IMPORT_WITH_ERRORS.xlsx`](../template/ORDER_IMPORT_WITH_ERRORS.xlsx) | [`OrderModel`](../../src/main/java/com/example/demo/application/shared/model/demo/OrderModel.java) | 4 | **4 處錯誤違規** | • **第 3 列 (ORD-ERR-002)**：金額 `-500.00` 違規<br>• **第 4 列 (ORD-ERR-003)**：數量 `0` 且金額 `0.00` (同時觸發兩項規則)<br>• **第 5 列 (ORD-ERR-004)**：數量 `-5` 違規 |
+| [`PRODUCT_IMPORT_SUCCESS.xlsx`](../template/PRODUCT_IMPORT_SUCCESS.xlsx) | [`ProductRecordModel`](../../src/main/java/com/example/demo/application/shared/model/demo/ProductRecordModel.java) | 3 | **100% 合格** | Record 不可變模型宣告式映射全數合格。 |
+| [`PRODUCT_IMPORT_WITH_ERRORS.xlsx`](../template/PRODUCT_IMPORT_WITH_ERRORS.xlsx) | [`ProductRecordModel`](../../src/main/java/com/example/demo/application/shared/model/demo/ProductRecordModel.java) | 4 | **3 處錯誤違規** | • **第 3 列 (PROD-E01)**：售價 `-120.00` 違規<br>• **第 4 列 (PROD-E02)**：售價 `0.00` 違規<br>• **第 5 列 (PROD-E03)**：庫存量 `-50` 違規 |
 
 ---
 
@@ -94,7 +94,7 @@ flowchart TD
 ### 情境 1：標準訂單檢核合格場景 (JavaBean - OrderModel)
 
 #### 1-1. 執行檢核並取得成功統計 JSON
-上傳全數合格的 [`ORDER_IMPORT_SUCCESS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/ORDER_IMPORT_SUCCESS.xlsx)：
+上傳全數合格的 [`ORDER_IMPORT_SUCCESS.xlsx`](../template/ORDER_IMPORT_SUCCESS.xlsx)：
 
 ```bash
 curl -i -X POST "http://localhost:8080/api/v1/excel/validation/orders" \
@@ -132,7 +132,7 @@ curl -i -X POST "http://localhost:8080/api/v1/excel/validation/orders/feedback" 
 ### 情境 2：訂單違規檢核與全量錯誤累積 (Accumulate Mode)
 
 #### 2-1. 執行檢核並取得全量錯誤清單 (HTTP 422)
-上傳包含故意設計違規項目的 [`ORDER_IMPORT_WITH_ERRORS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/ORDER_IMPORT_WITH_ERRORS.xlsx)：
+上傳包含故意設計違規項目的 [`ORDER_IMPORT_WITH_ERRORS.xlsx`](../template/ORDER_IMPORT_WITH_ERRORS.xlsx)：
 
 ```bash
 curl -i -X POST "http://localhost:8080/api/v1/excel/validation/orders" \
@@ -267,7 +267,7 @@ curl -i -X POST "http://localhost:8080/api/v1/excel/validation/orders" \
 ### 情境 6：宣告式 AOP 攔截端點實測 (@ValidateExcel & @ValidatedExcelData)
 
 #### 6-1. 宣告式自動回標短路測試 (違規時 AOP 直接短路下載 Excel)
-上傳違規範本 [`ORDER_IMPORT_WITH_ERRORS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/ORDER_IMPORT_WITH_ERRORS.xlsx) 至宣告式端點：
+上傳違規範本 [`ORDER_IMPORT_WITH_ERRORS.xlsx`](../template/ORDER_IMPORT_WITH_ERRORS.xlsx) 至宣告式端點：
 
 ```bash
 curl -X POST "http://localhost:8080/api/v1/excel/validation/declarative/orders" \
@@ -280,7 +280,7 @@ curl -X POST "http://localhost:8080/api/v1/excel/validation/declarative/orders" 
   * 自動產出帶有淡紅底深紅字高亮標註之 `AOP訂單檢核錯誤回標檔.xlsx`。
 
 #### 6-2. 宣告式合格放行與資料自動注入測試 (合格時 AOP 自動注入 List<OrderModel>)
-上傳合格範本 [`ORDER_IMPORT_SUCCESS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/ORDER_IMPORT_SUCCESS.xlsx) 至宣告式端點：
+上傳合格範本 [`ORDER_IMPORT_SUCCESS.xlsx`](../template/ORDER_IMPORT_SUCCESS.xlsx) 至宣告式端點：
 
 ```bash
 curl -i -X POST "http://localhost:8080/api/v1/excel/validation/declarative/orders" \
@@ -314,7 +314,7 @@ Spring Boot 應用啟動後，已自動整合 OpenAPI 3.0 規範，可透過視�
 2. 展開 **`Excel 客製驗證與錯誤回標介面`**。
 3. 點選 **`POST /api/v1/excel/validation/orders/feedback`**。
 4. 點擊右上角 **`Try it out`**。
-5. 在 `file` 欄位點擊 **選擇檔案 (Choose File)**，選取專案目錄下的 [`doc/template/ORDER_IMPORT_WITH_ERRORS.xlsx`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/template/ORDER_IMPORT_WITH_ERRORS.xlsx)。
+5. 在 `file` 欄位點擊 **選擇檔案 (Choose File)**，選取專案目錄下的 [`doc/template/ORDER_IMPORT_WITH_ERRORS.xlsx`](../template/ORDER_IMPORT_WITH_ERRORS.xlsx)。
 6. 點擊藍色 **`Execute`** 按鈕發送請求。
 7. 在下方 Response 區域將呈現：
    * Code: `200`
@@ -390,11 +390,11 @@ pm.test("Content-Disposition contains encoded filename", function () {
 
 | 測試類別路徑 | 架構層級 | 測試職責與驗證情境 |
 | :--- | :--- | :--- |
-| [`ExcelValidationControllerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/presentation/controller/validation/ExcelValidationControllerTest.java) | 表現層 (Presentation) | 驗證 Multipart 檔案上傳接收、HTTP 200/422/400 狀態碼切換、JSON 錯誤欄位反序列化、二進位回標檔下載 Header。 |
-| [`ExcelValidationApplicationServiceTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/application/service/validation/ExcelValidationApplicationServiceTest.java) | 應用層 (Application) | 驗證 `ValidateExcelUseCase` 調度邏輯、全數合格時略過回標生成、存在錯誤時觸發 `ExcelErrorMarkerPort`。 |
-| [`EasyRulesExcelValidatorAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/validation/EasyRulesExcelValidatorAdapterTest.java) | 基礎設施層 (Adapter) | 驗證 EasyRules 規則引擎之非短路全量錯誤累積、JavaBean 與 Java 21 Record 泛型推論、同一列多項違規事實收集。 |
-| [`PoiExcelErrorMarkerAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/validation/PoiExcelErrorMarkerAdapterTest.java) | 基礎設施層 (Adapter) | 驗證 Apache POI 儲存格淡紅底深紅字樣式渲染 (`ROSE` / `DARK_RED`)、工作表最右側表頭與錯誤內容欄位自動追加。 |
-| [`TestTemplateGeneratorTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/TestTemplateGeneratorTest.java) | 整合驗證 (Integration) | 驗證 `doc/template/` 下所有實體測試範本檔案結構，確保各範本皆可正常解析且預期違規點 100% 吻合。 |
+| [`ExcelValidationControllerTest`](../../src/test/java/com/example/demo/presentation/controller/validation/ExcelValidationControllerTest.java) | 表現層 (Presentation) | 驗證 Multipart 檔案上傳接收、HTTP 200/422/400 狀態碼切換、JSON 錯誤欄位反序列化、二進位回標檔下載 Header。 |
+| [`ExcelValidationApplicationServiceTest`](../../src/test/java/com/example/demo/application/service/validation/ExcelValidationApplicationServiceTest.java) | 應用層 (Application) | 驗證 `ValidateExcelUseCase` 調度邏輯、全數合格時略過回標生成、存在錯誤時觸發 `ExcelErrorMarkerPort`。 |
+| [`EasyRulesExcelValidatorAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/validation/EasyRulesExcelValidatorAdapterTest.java) | 基礎設施層 (Adapter) | 驗證 EasyRules 規則引擎之非短路全量錯誤累積、JavaBean 與 Java 21 Record 泛型推論、同一列多項違規事實收集。 |
+| [`PoiExcelErrorMarkerAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/validation/PoiExcelErrorMarkerAdapterTest.java) | 基礎設施層 (Adapter) | 驗證 Apache POI 儲存格淡紅底深紅字樣式渲染 (`ROSE` / `DARK_RED`)、工作表最右側表頭與錯誤內容欄位自動追加。 |
+| [`TestTemplateGeneratorTest`](../../src/test/java/com/example/demo/infrastructure/adapter/core/TestTemplateGeneratorTest.java) | 整合驗證 (Integration) | 驗證 `doc/template/` 下所有實體測試範本檔案結構，確保各範本皆可正常解析且預期違規點 100% 吻合。 |
 
 ### 本地執行測試指令
 

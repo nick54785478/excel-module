@@ -1,11 +1,11 @@
 # 維度二 Part 1：EasyRules 檢核管線與全量錯誤診斷模型 (EasyRules Validation Pipeline & Error Diagnostics)
 
-> 📌 本文件座落於 [`doc/design/custom-validation-and-error-feedback/01-easyrules-validation-pipeline.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/custom-validation-and-error-feedback/01-easyrules-validation-pipeline.md)，屬於「維度二：宣告式資料校驗與錯誤回標」之【Part 1：EasyRules 檢核管線與全量錯誤診斷模型】。  
+> 📌 本文件座落於 [`doc/design/custom-validation-and-error-feedback/01-easyrules-validation-pipeline.md`](01-easyrules-validation-pipeline.md)，屬於「維度二：宣告式資料校驗與錯誤回標」之【Part 1：EasyRules 檢核管線與全量錯誤診斷模型】。  
 > 詳述 5 層多維檢核架構、EasyRules 4.1.0 宣告式規則引擎組件庫、非短路全量錯誤收集機制、以及不可變 Java 21 Record 錯誤事實模型。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度二：宣告式資料校驗與錯誤回標架構總覽 (custom-validation-and-error-feedback.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/custom-validation-and-error-feedback.md)  
-> • 錯誤回標與切面守衛：👉 [維度二 Part 2：高傳真錯誤回標檔、前置切面守衛與 OCP 範本註冊 (02-error-marked-excel-and-guard-aspect.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/custom-validation-and-error-feedback/02-error-marked-excel-and-guard-aspect.md)
+> • 模組入口主文件：👉 [維度二：宣告式資料校驗與錯誤回標架構總覽 (custom-validation-and-error-feedback.md)](../custom-validation-and-error-feedback.md)  
+> • 錯誤回標與切面守衛：👉 [維度二 Part 2：高傳真錯誤回標檔、前置切面守衛與 OCP 範本註冊 (02-error-marked-excel-and-guard-aspect.md)](02-error-marked-excel-and-guard-aspect.md)
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## 2. 應用層純資料契約與錯誤模型 (Pure Java 21 Records)
 
-所有契約與模型座落於 [`com.example.demo.application.shared`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared)，純 Java 21 Record，零外部框架侵入：
+所有契約與模型座落於 [`com.example.demo.application.shared`](../../../src/main/java/com/example/demo/application/shared)，純 Java 21 Record，零外部框架侵入：
 
 ### 2.1 儲存格錯誤詳細描述：`ExcelRowError`
 ```java
@@ -73,11 +73,11 @@ public record ExcelValidationGottenResult<T>(
 
 ## 3. 基礎設施層 EasyRules 規則引擎組件庫
 
-座落於 [`com.example.demo.infrastructure.adapter.validator`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/validation)：
+座落於 [`com.example.demo.infrastructure.adapter.validator`](../../../src/main/java/com/example/demo/infrastructure/adapter/validation)：
 
 ### 3.1 規則契約與抽象基類
-* [`ExcelRowValidationRule<T>`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/validation/rules/ExcelRowValidationRule.java)：定義 `evaluate(T item, int rowIndex)` 與 `int priority()`。
-* [`AbstractExcelRowValidationRule<T>`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/validation/rules/AbstractExcelRowValidationRule.java)：封裝 EasyRules 的 `@Rule`, `@Condition`, `@Action` 註解。
+* [`ExcelRowValidationRule<T>`](../../../src/main/java/com/example/demo/infrastructure/validator/rules/ExcelRowValidationRule.java)：定義 `evaluate(T item, int rowIndex)` 與 `int priority()`。
+* [`AbstractExcelRowValidationRule<T>`](../../../src/main/java/com/example/demo/infrastructure/validator/rules/AbstractExcelRowValidationRule.java)：封裝 EasyRules 的 `@Rule`, `@Condition`, `@Action` 註解。
 
 ### 3.2 具體商業規則實作範例
 ```java
@@ -103,7 +103,7 @@ public class OrderAmountValidationRule extends AbstractExcelRowValidationRule<Or
 ```
 
 ### 3.3 規則排程適配器：`EasyRulesExcelValidatorAdapter`
-座落於 [`com.example.demo.infrastructure.adapter.validation.EasyRulesExcelValidatorAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/validation/EasyRulesExcelValidatorAdapter.java)：
-* 實作應用層 Outbound Port [`ExcelRowValidatorPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/validation/ExcelRowValidatorPort.java)。
+座落於 [`com.example.demo.infrastructure.adapter.validation.EasyRulesExcelValidatorAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/validation/EasyRulesExcelValidatorAdapter.java)：
+* 實作應用層 Outbound Port [`ExcelRowValidatorPort`](../../../src/main/java/com/example/demo/application/port/out/validation/ExcelRowValidatorPort.java)。
 * 建立 `RulesEngineParameters().skipOnFirstAppliedRule(false).skipOnFirstFailedRule(false)`，確保整張工作表的所有規則完整掃描，全量非短路累積錯誤。
 

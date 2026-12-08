@@ -1,13 +1,13 @@
 # 高並發平行管線與分片 ZIP 串流匯出測試手冊 (Parallel & Partition Stream Export Testing Guide)
 
-> 📌 **文件定位**：座落於 [`doc/test/parallel_and_partition_export_testing_guide.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/test/parallel_and_partition_export_testing_guide.md)  
+> 📌 **文件定位**：座落於 [`doc/test/parallel_and_partition_export_testing_guide.md`](parallel_and_partition_export_testing_guide.md)  
 > 本手冊專為以下兩大核心高並發串流 API 提供完整的規格說明、cURL 實測指令、邊界與異常情境驗證、以及產出檔案完整性校驗方法：
 > 1. **模式 A (微觀管線串流)**：`POST /api/v1/excel/parallel/pipeline/stream`
 > 2. **模式 B / A+B (宏觀分片 ZIP 串流)**：`POST /api/v1/excel/parallel/partition/zip/stream`
 >
 > 💡 相關架構設計與執行緒安全原理請參閱：
-> * 👉 [高並發與執行緒安全架構總覽 (thread-safety-and-concurrency.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/thread-safety-and-concurrency.md)
-> * 👉 [寫入輸出埠對比與選型指引 (excel-writer-vs-partition-writer-comparison.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/excel-writer-vs-partition-writer-comparison.md)
+> * 👉 [高並發與執行緒安全架構總覽 (thread-safety-and-concurrency.md)](../design/thread-safety-and-concurrency.md)
+> * 👉 [寫入輸出埠對比與選型指引 (excel-writer-vs-partition-writer-comparison.md)](../design/excel-writer-vs-partition-writer-comparison.md)
 
 ---
 
@@ -103,10 +103,10 @@ flowchart LR
 > [!NOTE]
 > **💡 關於測試情境中「10 萬筆 / 250 萬筆」資料來源說明**：  
 > 1. **展示與壓測端點之資料來源**：  
->    由表現層組裝器 [`ExcelParallelResourceAssembler.java:L118-L143`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/assembler/ExcelParallelResourceAssembler.java#L118-L143) 內建的合成資料產生器（`createSyntheticChunkProvider()`）在執行期依據 `offset` 與 `limit` 動態產生（包含遞增訂單流水號 `ORD-0000001`~`ORD-0100000`、物料料號、數量、單價、小計與時間戳）。  
+>    由表現層組裝器 [`ExcelParallelResourceAssembler.java:L118-L143`](../../src/main/java/com/example/demo/presentation/assembler/ExcelParallelResourceAssembler.java#L118-L143) 內建的合成資料產生器（`createSyntheticChunkProvider()`）在執行期依據 `offset` 與 `limit` 動態產生（包含遞增訂單流水號 `ORD-0000001`~`ORD-0100000`、物料料號、數量、單價、小計與時間戳）。  
 >    **設計用意**：讓開發者與 QA **免事先在資料庫插入數百萬筆龐大測試假資料**，即可直接發起 10 萬、50 萬乃至突破百萬列（250 萬筆）的極限壓力測試，快速驗證多緒並發、背壓防爆與 ZIP 分片打包功能。
 > 2. **生產環境如何串接真實資料庫**：  
->    本架構透過函數式介面 [`ExcelChunkProvider`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/shared/pipeline/ExcelChunkProvider.java) 解耦資料來源。在真實業務中，業務 Service 僅需以 Lambda 傳入資料庫分頁查詢，生產者執行緒即會平行發送 SQL 至 DB 拉取真實資料：
+>    本架構透過函數式介面 [`ExcelChunkProvider`](../../src/main/java/com/example/demo/application/shared/pipeline/ExcelChunkProvider.java) 解耦資料來源。在真實業務中，業務 Service 僅需以 Lambda 傳入資料庫分頁查詢，生產者執行緒即會平行發送 SQL 至 DB 拉取真實資料：
 >    ```java
 >    // 生產環境真實 DB 介接範例
 >    ExcelChunkProvider dbProvider = (offset, limit) -> 
@@ -295,9 +295,9 @@ unzip -l orders_multi_partition_25k.zip
 
 | 測試類別 | 測試案例數 | 覆蓋的核心場景 |
 | :--- | :---: | :--- |
-| [`ExcelParallelCommandServiceTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/application/service/parallel/ExcelParallelCommandServiceTest.java) | 4 | Inbound Port UseCase 呼叫、參數防禦、傳參驗證 |
-| [`ParallelPartitionExcelWriterAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/parallel/ParallelPartitionExcelWriterAdapterTest.java) | 4 | 模式 A 生產者-消費者資料完整性、生產端異常即時傳播中斷、模式 B 多活頁簿 ZIP 條目解析、模式 A+B 組合拳 |
-| [`ExcelParallelExportControllerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/presentation/controller/parallel/ExcelParallelExportControllerTest.java) | 6 | MockMvc 驗證 GET/POST 傳統下載、**POST `/pipeline/stream` 串流** 與 **POST `/partition/zip/stream` 串流** 狀態碼 200 與 Content-Type 標頭 |
+| [`ExcelParallelCommandServiceTest`](../../src/test/java/com/example/demo/application/service/parallel/ExcelParallelCommandServiceTest.java) | 4 | Inbound Port UseCase 呼叫、參數防禦、傳參驗證 |
+| [`ParallelPartitionExcelWriterAdapterTest`](../../src/test/java/com/example/demo/infrastructure/adapter/parallel/ParallelPartitionExcelWriterAdapterTest.java) | 4 | 模式 A 生產者-消費者資料完整性、生產端異常即時傳播中斷、模式 B 多活頁簿 ZIP 條目解析、模式 A+B 組合拳 |
+| [`ExcelParallelExportControllerTest`](../../src/test/java/com/example/demo/presentation/controller/parallel/ExcelParallelExportControllerTest.java) | 6 | MockMvc 驗證 GET/POST 傳統下載、**POST `/pipeline/stream` 串流** 與 **POST `/partition/zip/stream` 串流** 狀態碼 200 與 Content-Type 標頭 |
 
 ### 執行平行匯出專屬測試指令
 ```bash

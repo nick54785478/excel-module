@@ -20,7 +20,7 @@
 
 ### 1. 物料主檔清單範本 (`material_master.xlsx`)
 
-- **對應領域物件**：[`Material`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/domain/material/aggregate/root/Material.java)
+- **對應領域物件**：[`Material`](../../../src/main/java/com/example/demo/domain/material/aggregate/root/Material.java)
 - **Sheet 名稱**：`物料主檔`
 - **外觀風格**：深海軍藍（Navy `#1B365D`）旗艦級橫幅、經典鋼藍表頭（`#334E68`）、交替列底色與專用會計貨幣格式。
 
@@ -48,7 +48,7 @@
 
 ### 2. BOM 配方與成本卷算分析範本 (`bom_cost_analysis.xlsx`)
 
-- **對應領域物件**：[`Bom`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/domain/bom/aggregate/root/Bom.java) 聚合根與 [`BomItem`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/domain/bom/aggregate/entity/BomItem.java) 實體清單。
+- **對應領域物件**：[`Bom`](../../../src/main/java/com/example/demo/domain/bom/aggregate/root/Bom.java) 聚合根與 [`BomItem`](../../../src/main/java/com/example/demo/domain/bom/aggregate/entity/BomItem.java) 實體清單。
 - **Sheet 名稱**：`BOM成本分析`
 - **外觀風格**：工業精密藍（`#2B4C7E`）、母件結構資訊卡、多欄位運算。
 
@@ -93,13 +93,13 @@
    - 請一律使用 `$[...]` 包裹 Excel 原生公式（如 `$[SUM(G4)]`, `$[H5*(1+I5)]`）。
    - 請勿使用 `${=SUM(G4)}`，因為 `${...}` 會交由 JEXL 引擎解析，而 `=` 在 JEXL 開頭會引發 `JexlException$Parsing` 語法錯誤。
 3. **安全沙箱 (JEXL Sandbox)**：
-   - 所有範本填充一律受 [`JxlsTemplateWriterAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/template/JxlsTemplateWriterAdapter.java) 內的 `JxlsJexlPermissions.RESTRICTED` 沙箱嚴格保護，禁止範本注入未授權之 Java 類別反射呼叫。
+   - 所有範本填充一律受 [`JxlsTemplateWriterAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/template/JxlsTemplateWriterAdapter.java) 內的 `JxlsJexlPermissions.RESTRICTED` 沙箱嚴格保護，禁止範本注入未授權之 Java 類別反射呼叫。
 
 ---
 
 ## 四、 測試與驗證
 
-本模組已由 [`JxlsAggregateTemplateGeneratorTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/template/JxlsAggregateTemplateGeneratorTest.java) 進行完整的 Gherkin BDD 整合驗證：
+本模組已由 [`JxlsAggregateTemplateGeneratorTest`](../../../src/test/java/com/example/demo/infrastructure/adapter/template/JxlsAggregateTemplateGeneratorTest.java) 進行完整的 Gherkin BDD 整合驗證：
 
 ```bash
 .\mvnw.cmd test -Dtest=JxlsAggregateTemplateGeneratorTest

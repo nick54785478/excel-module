@@ -1,11 +1,11 @@
 # 維度七 Part 1：JXLS 範本指令語法、動態公式與 JEXL 安全沙箱規範 (JXLS Directives, Dynamic Formulas & Security Sandbox Guide)
 
-> 📌 本文件座落於 [`doc/design/jxls-template-export/01-jxls-template-syntax-and-engine.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export/01-jxls-template-syntax-and-engine.md)，屬於「維度七：JXLS 宣告式範本定義模組」之【Part 1：範本指令語法、動態公式與 JEXL 安全沙箱規範】。  
+> 📌 本文件座落於 [`doc/design/jxls-template-export/01-jxls-template-syntax-and-engine.md`](01-jxls-template-syntax-and-engine.md)，屬於「維度七：JXLS 宣告式範本定義模組」之【Part 1：範本指令語法、動態公式與 JEXL 安全沙箱規範】。  
 > 詳述 JXLS 範本核心工作原理、常用批註指令語法（`jx:area`, `jx:each`, `jx:if`, `jx:image`）、動態公式自動平移計算機制，以及防範 CVE-2020-13973 / CVE-2022-26136 任意代碼執行 (RCE) 之 **JEXL 安全沙箱防護規範**。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度七：JXLS 宣告式範本定義與安全填充架構總覽 (jxls-template-export.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export.md)  
-> • 六角架構與整合：👉 [維度七 Part 2：六角形架構合約、範本註冊中心與 REST 表現層整合 (02-hexagonal-architecture-and-ports.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/jxls-template-export/02-hexagonal-architecture-and-ports.md)
+> • 模組入口主文件：👉 [維度七：JXLS 宣告式範本定義與安全填充架構總覽 (jxls-template-export.md)](../jxls-template-export.md)  
+> • 六角架構與整合：👉 [維度七 Part 2：六角形架構合約、範本註冊中心與 REST 表現層整合 (02-hexagonal-architecture-and-ports.md)](02-hexagonal-architecture-and-ports.md)
 
 ---
 

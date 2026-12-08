@@ -1,17 +1,17 @@
 # 維度二 Part 2：高傳真錯誤回標檔、前置切面守衛與 OCP 範本註冊 (Error-Marked Excel, Guard Aspect & Template Registry)
 
-> 📌 本文件座落於 [`doc/design/custom-validation-and-error-feedback/02-error-marked-excel-and-guard-aspect.md`](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/custom-validation-and-error-feedback/02-error-marked-excel-and-guard-aspect.md)，屬於「維度二：宣告式資料校驗與錯誤回標」之【Part 2：高傳真錯誤回標檔、前置切面守衛與 OCP 範本註冊】。  
+> 📌 本文件座落於 [`doc/design/custom-validation-and-error-feedback/02-error-marked-excel-and-guard-aspect.md`](02-error-marked-excel-and-guard-aspect.md)，屬於「維度二：宣告式資料校驗與錯誤回標」之【Part 2：高傳真錯誤回標檔、前置切面守衛與 OCP 範本註冊】。  
 > 詳述 POI 錯誤回標適配器（淡紅底深紅字高亮＋批註＋錯誤原因欄位）、`@ValidateExcel` 宣告式前置守衛切面、`ExcelTemplateRegistry` 開放封閉範本註冊中心、REST API 控制器以及單元測試。  
 > 
 > 🔗 **模組導讀與關聯文件**：  
-> • 模組入口主文件：👉 [維度二：宣告式資料校驗與錯誤回標架構總覽 (custom-validation-and-error-feedback.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/custom-validation-and-error-feedback.md)  
-> • EasyRules 規則管線：👉 [維度二 Part 1：EasyRules 檢核管線與全量錯誤診斷模型 (01-easyrules-validation-pipeline.md)](file:///d:/桌面/ModuleWorkSpace/excel-module/doc/design/custom-validation-and-error-feedback/01-easyrules-validation-pipeline.md)
+> • 模組入口主文件：👉 [維度二：宣告式資料校驗與錯誤回標架構總覽 (custom-validation-and-error-feedback.md)](../custom-validation-and-error-feedback.md)  
+> • EasyRules 規則管線：👉 [維度二 Part 1：EasyRules 檢核管線與全量錯誤診斷模型 (01-easyrules-validation-pipeline.md)](01-easyrules-validation-pipeline.md)
 
 ---
 
 ## 1. 視覺化高傳真錯誤回標檔生成 (Error-Marked Feedback)
 
-座落於 [`com.example.demo.infrastructure.adapter.validation.PoiExcelErrorMarkerAdapter`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/adapter/validation/PoiExcelErrorMarkerAdapter.java)，實作 [`ExcelErrorMarkerPort`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/application/port/out/validation/ExcelErrorMarkerPort.java)：
+座落於 [`com.example.demo.infrastructure.adapter.validation.PoiExcelErrorMarkerAdapter`](../../../src/main/java/com/example/demo/infrastructure/adapter/validation/PoiExcelErrorMarkerAdapter.java)，實作 [`ExcelErrorMarkerPort`](../../../src/main/java/com/example/demo/application/port/out/validation/ExcelErrorMarkerPort.java)：
 
 ### 1.1 核心樣式規範
 1. **原樣保留**：高傳真讀取使用者上傳之原始試算表（包含自訂字型、列高、框線）。
@@ -25,7 +25,7 @@
 
 ## 2. 表現層前置守衛與切面 (Inbound Guard Aspect)
 
-座落於 [`com.example.demo.presentation.aspect.ExcelValidationAspect`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/aspect/ExcelValidationAspect.java)：
+座落於 [`com.example.demo.presentation.aspect.ExcelValidationAspect`](../../../src/main/java/com/example/demo/presentation/aspect/ExcelValidationAspect.java)：
 
 ### 2.1 宣告式方法註解：`@ValidateExcel`
 ```java
@@ -55,7 +55,7 @@ public @interface ValidateExcel {
 為徹底杜絕業務模型硬編碼對應用層的侵入，系統嚴格區分**「技術元數據容器」**與**「業務範本組態裝配」**：
 
 ### 3.1 基礎設施層技術註冊容器：`ExcelTemplateRegistry`
-座落於 [`com.example.demo.infrastructure.template.ExcelTemplateRegistry`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/template/ExcelTemplateRegistry.java)：
+座落於 [`com.example.demo.infrastructure.template.ExcelTemplateRegistry`](../../../src/main/java/com/example/demo/infrastructure/template/ExcelTemplateRegistry.java)：
 * **純粹技術容器**：零業務模型相依（不依賴 `OrderModel` 等業務類別），移除 `@Component` 改由配置層裝配。
 * **執行緒安全索引**：內部以 `ConcurrentHashMap` 維護主鍵索引 `descriptorMap` 與別名查表 `aliasMap`。
 * **智慧反查能力**：
@@ -88,7 +88,7 @@ public class ExcelTemplateRegistry {
 ```
 
 ### 3.2 自訂擴充回呼 SPI 介面：`ExcelTemplateRegistryCustomizer`
-座落於 [`com.example.demo.infrastructure.template.ExcelTemplateRegistryCustomizer`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/infrastructure/template/ExcelTemplateRegistryCustomizer.java)：
+座落於 [`com.example.demo.infrastructure.template.ExcelTemplateRegistryCustomizer`](../../../src/main/java/com/example/demo/infrastructure/template/ExcelTemplateRegistryCustomizer.java)：
 * 貫徹開放封閉原則 (OCP)，任何子模組欲擴充新單據範本（如「客戶主檔」、「請購單」），僅需宣告實作此介面的 Spring Bean，無需修改現有核心程式碼。
 
 ```java
@@ -99,7 +99,7 @@ public interface ExcelTemplateRegistryCustomizer {
 ```
 
 ### 3.3 全域配置層集中裝配：`ExcelTemplateConfiguration`
-座落於 [`com.example.demo.config.ExcelTemplateConfiguration`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/config/ExcelTemplateConfiguration.java)：
+座落於 [`com.example.demo.config.ExcelTemplateConfiguration`](../../../src/main/java/com/example/demo/config/ExcelTemplateConfiguration.java)：
 * 遵循 `AGENTS.md` 規則 40~41（The Dirtiest Layer / Composition Root），將所有具體業務模型與中文別名集中於配置層裝配。
 * 自動收集容器中所有 `ExcelTemplateRegistryCustomizer` 擴充器並依序回呼執行。
 * 提供 `createDefaultRegistry()` 靜態工廠，供 Spring 初始化與無容器之單元測試快速獲取一致配置。
@@ -136,7 +136,7 @@ public class ExcelTemplateConfiguration {
 
 ## 4. REST API 控制器規格
 
-座落於 [`com.example.demo.presentation.controller.ExcelValidationController`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/main/java/com/example/demo/presentation/controller/validation/ExcelValidationController.java)：
+座落於 [`com.example.demo.presentation.controller.ExcelValidationController`](../../../src/main/java/com/example/demo/presentation/controller/validation/ExcelValidationController.java)：
 
 | HTTP 方法 | 端點路徑 | 說明與用途 |
 | :--- | :--- | :--- |
@@ -150,8 +150,8 @@ public class ExcelTemplateConfiguration {
 
 ## 5. 單元與整合測試驗證 (Testing & Verification)
 
-* [`ExcelTemplateRegistryTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/template/ExcelTemplateRegistryTest.java)：驗證純空容器建立、配置層預載 4 大業務範本、大小寫與別名智能匹配、工作表名稱反查、OCP 動態註冊與 `ExcelTemplateRegistryCustomizer` SPI 擴充管線等 6 大場景。
-* [`EasyRulesExcelValidatorAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/validation/EasyRulesExcelValidatorAdapterTest.java)：驗證 EasyRules 行級規則評估、非短路錯誤全量累積與跨欄位連動驗證。
-* [`PoiExcelErrorMarkerAdapterTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/infrastructure/adapter/validation/PoiExcelErrorMarkerAdapterTest.java)：驗證 POI 原始格式保留、出錯儲存格淡紅底深紅字套用與最右側錯誤原因追加。
-* [`ExcelValidationControllerTest`](file:///d:/桌面/ModuleWorkSpace/excel-module/src/test/java/com/example/demo/presentation/controller/validation/ExcelValidationControllerTest.java)：驗證 5 隻端點的檔案上傳、HTTP 422 錯誤報告、檔案下載與 AOP 切面攔截。
+* [`ExcelTemplateRegistryTest`](../../../src/test/java/com/example/demo/infrastructure/template/ExcelTemplateRegistryTest.java)：驗證純空容器建立、配置層預載 4 大業務範本、大小寫與別名智能匹配、工作表名稱反查、OCP 動態註冊與 `ExcelTemplateRegistryCustomizer` SPI 擴充管線等 6 大場景。
+* [`EasyRulesExcelValidatorAdapterTest`](../../../src/test/java/com/example/demo/infrastructure/adapter/validation/EasyRulesExcelValidatorAdapterTest.java)：驗證 EasyRules 行級規則評估、非短路錯誤全量累積與跨欄位連動驗證。
+* [`PoiExcelErrorMarkerAdapterTest`](../../../src/test/java/com/example/demo/infrastructure/adapter/validation/PoiExcelErrorMarkerAdapterTest.java)：驗證 POI 原始格式保留、出錯儲存格淡紅底深紅字套用與最右側錯誤原因追加。
+* [`ExcelValidationControllerTest`](../../../src/test/java/com/example/demo/presentation/controller/validation/ExcelValidationControllerTest.java)：驗證 5 隻端點的檔案上傳、HTTP 422 錯誤報告、檔案下載與 AOP 切面攔截。
 
